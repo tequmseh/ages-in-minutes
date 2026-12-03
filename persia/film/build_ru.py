@@ -132,4 +132,8 @@ if __name__ == "__main__":
             sh.save(f"{R}/chk/ru_gfx_{p // 12}.jpg", quality=84)
         print(len(ims), "MISS", sorted(ru_text.MISS))
     else:
-        for c in sys.argv[1:]: build(int(c))
+        import time
+        for c in sys.argv[1:]:
+            need = [o[0] for o in spec_ru(int(c))["overlays"]]
+            while not all(os.path.exists(f) for f in need): time.sleep(20)          # карты ещё рендерятся: ждать
+            build(int(c))

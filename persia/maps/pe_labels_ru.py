@@ -29,7 +29,7 @@ LBL = {
 "FOR ATHENIANS: A FOUNDING LEGEND": "ДЛЯ АФИНЯН — ЛЕГЕНДА", "FOR PERSIA: A DISTANT FRONTIER": "ДЛЯ ПЕРСИИ — ДАЛЬНЯЯ ГРАНИЦА",
 "FOR THE GREEKS: THE MOMENT THAT DEFINES THEM": "ДЛЯ ГРЕКОВ — МОМЕНТ, КОТОРЫЙ СДЕЛАЛ ИХ ГРЕКАМИ", "FORTRESS COMMANDER": "КОМЕНДАНТ КРЕПОСТИ",
 "FOUND IN THE 1990s, WHERE HERODOTUS PUT IT": "НАЙДЕН В 1990-Х — ТАМ, ГДЕ УКАЗАЛ ГЕРОДОТ", "FRESH HORSES, FRESH RIDERS": "СВЕЖИЕ КОНИ И СВЕЖИЕ ГОНЦЫ", "GODS SENT BACK": "СТАТУИ БОГОВ ВОЗВРАЩЕНЫ",
-"GOLD": "ЗОЛОТО", "GREEK CITIES": "ГРЕЧЕСКИЕ ГОРОДА", "THE GREEK CITIES": "ГРЕЧЕСКИЕ ГОРОДА", "GREEK STONECUTTERS": "ГРЕЧЕСКИЕ КАМЕНОТЁСЫ", "GREEKS ON THE PERSIAN SIDE": "ГРЕКИ НА СТОРОНЕ ПЕРСОВ",
+"GOLD": "ЗОЛОТО", "GREEK CITIES": "ГРЕЧЕСКИЕ ГОРОДА", "THE GREEK CITIES": "ГРЕЧЕСКИЕ ГОРОДА", "GREEK STONECUTTERS": "ГРЕЧЕСКИЕ КАМЕНОТЁСЫ", "GREEKS ON THE PERSIAN SIDE": "ГРЕКИ ЗА ПЕРСОВ",
 "HALF A CENTURY IN EXILE": "ПОЛВЕКА В ПЛЕНУ", "HE KEEPS:": "ОН СОХРАНЯЕТ:", "THE PROVINCES": "ПРОВИНЦИИ", "THE TAXES": "НАЛОГИ", "THE ROADS": "ДОРОГИ", "THE PERSIAN GOVERNORS": "ПЕРСИДСКИХ НАМЕСТНИКОВ",
 "HE WILL DESTROY A GREAT EMPIRE": "ОН РАЗРУШИТ ВЕЛИКОЕ ЦАРСТВО", "THE EMPIRE HE DESTROYS IS HIS OWN": "ЦАРСТВО ОКАЗАЛОСЬ ЕГО СОБСТВЕННЫМ", "HELLESPONT": "ГЕЛЛЕСПОНТ", "HER OWN SIDE": "КОРАБЛЬ СВОИХ",
 "HERODOTUS: FOOT SOLDIERS ALONE": "ГЕРОДОТ: ОДНИХ ТОЛЬКО ПЕХОТИНЦЕВ", "HIRED SPEARS IN A PERSIAN CIVIL WAR": "НАЁМНИКИ НА ПЕРСИДСКОЙ МЕЖДОУСОБИЦЕ", "HIS GENERALS CARVED IT UP": "ПОЛКОВОДЦЫ ПОДЕЛИЛИ ДЕРЖАВУ",

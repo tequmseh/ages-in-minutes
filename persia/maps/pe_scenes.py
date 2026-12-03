@@ -18,7 +18,7 @@ def _(fr, t):
     if a1 > 0:
         x0, y0 = 150, 850; u = 2.6                          # px per year
         yb = y0 + 46 if RU_LANG else y0 + 120          # Russian voiceover has no US comparison: one bar only
-        alpha_draw(fr, lambda d, c: d.rectangle([s(x0 - 40), s(y0 - 62), s(x0 + 250 * u + 330), s(yb)], fill=c), INK, a1 * 0.92)
+        alpha_draw(fr, lambda d, c: d.rectangle([s(x0 - 40), s(y0 - 62), s(x0 + (220 * u + 250 if RU_LANG else 250 * u + 330)), s(yb)], fill=c), INK, a1 * 0.92)
         k1 = fr.R(53.6, 1.2); k2 = fr.R(56.6, 1.4)
         alpha_draw(fr, lambda d, c: d.rectangle([s(x0), s(y0 - 22), s(x0 + 220 * u * k1), s(y0 + 22)], fill=c), YELLOW, a1)
         T(fr, x0, y0 - 42, "PERSIAN EMPIRE", size=17, sp=4, color=WHITE, a=a1); T(fr, x0 + 220 * u + 22, y0, "220 YEARS", size=30, w="b", sp=2, color=WHITE, a=fr.R(54.2, 0.5))

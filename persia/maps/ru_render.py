@@ -10,6 +10,16 @@ def text_spaced(d, xy, txt, f, fill, sp=0.0, anchor="l"): return _ts(d, xy, L.tr
 def text_w(txt, f, sp=0.0): return _tw(L.tr(txt), f, sp)
 engine.text_spaced, engine.text_w = text_spaced, text_w
 import pe_base; pe_base.text_spaced, pe_base.text_w = text_spaced, text_w
+_pl = engine.Frame.plaque
+def plaque(self, x, y, txt, size=30, a=1.0, anchor="m", strike=0.0, pad=(18, 11), **kw):
+    """русская плашка длиннее английской: если вылезает за кадр, сдвигается внутрь (поле 24 px)"""
+    w = text_w(txt, engine.font("b", engine.s(size)), 1.5) / engine.SS + 2 * pad[0]; M = 24
+    left = x - w / 2 + pad[0] if anchor == "m" else (x if anchor == "l" else x - w + 2 * pad[0])
+    left -= pad[0]; right = left + w
+    if right > engine.W - M: x -= right - (engine.W - M)
+    elif left < M: x += M - left
+    return _pl(self, x, y, txt, size, a, anchor, strike, pad, **kw)
+engine.Frame.plaque = plaque
 import pe_scenes
 for m in (pe_scenes, pe_scenes.pe_s2, pe_scenes.pe_s3):
     if hasattr(m, "text_spaced"): m.text_spaced, m.text_w = text_spaced, text_w
@@ -56,5 +66,6 @@ if __name__ == "__main__":
     else:
         import time
         for n in sys.argv[2:]:
+            L.LBL["3,000 MILES"] = "5000 КМ" if SC[n].ch == 12 else "ПОЧТИ 5000 КМ"          # гл. 12: «в пять тысяч километров шириной», без «почти»
             t0 = time.time(); render(SC[n], out); print(n, round(time.time() - t0, 1), flush=True)
         if L.MISS: print("MISS", sorted(L.MISS))
