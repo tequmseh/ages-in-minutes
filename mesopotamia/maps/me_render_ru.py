@@ -31,12 +31,27 @@ def pstarts(rows, P):
         pos = P[pi].find(r["text"][:25], pos) + 1; out.setdefault(pi, r["start"])
     return out
 PE, PR = paras(f"{E}/script.md"), paras(f"{E}/script_ru.md")
+SKIP = {(4, 1)}
+def prows(k):
+    def grp(rows, P):
+        out = {}; pi = 0; pos = 0
+        for r in rows:
+            while P[pi].find(r["text"][:25], pos) < 0: pi += 1; pos = 0
+            pos = P[pi].find(r["text"][:25], pos) + 1; out.setdefault(pi, []).append(r)
+        return out
+    a, b = grp(TE[str(k)]["rows"], PE[k]), grp(TR[str(k)]["rows"], PR[k]); return {p: (a[p], b.get(p, [])) for p in a}
 WARP = {}
 for k in range(13):
     se, sr = LE[str(k)]["segs"], LR[str(k)]["segs"]; assert len(se) == len(sr)
     pts = [(a[0], b[0]) for a, b in zip(se, sr)] + [(LE[str(k)]["dur"], LR[str(k)]["dur"])]
     ae, ar = pstarts(TE[str(k)]["rows"], PE[k]), pstarts(TR[str(k)]["rows"], PR[k])
     pts += [(ae[p], ar[p]) for p in ae if p in ar and all(abs(ae[p] - x) > 0.4 for x, _ in pts)]
+    # начала и концы фраз в абзацах с одинаковым числом фраз (кроме абзаца легенды о Саргоне: там фразы разбиты иначе)
+    for p, (re_, rr_) in prows(k).items():
+        if len(re_) == len(rr_) and (k, p) not in SKIP:
+            for x, y in zip(re_, rr_):
+                for u, v in ((x["start"], y["start"]), (x["end"], y["end"])):
+                    if all(abs(u - q) > 0.25 for q, _ in pts): pts.append((u, v))
     pts.sort(); mono = []
     for x, y in pts:
         if not mono or (x > mono[-1][0] + 1e-3 and y > mono[-1][1] + 1e-3): mono.append((x, y))
@@ -47,6 +62,47 @@ def inv(k, tau):
     for (x0, y0), (x1, y1) in zip(p, p[1:]):
         if tau <= y1: return x0 + (x1 - x0) * (tau - y0) / (y1 - y0)
     return p[-1][0] + (tau - p[-1][1])
+# слова-привязки подписей: английское слово из word(ch, фраза, слово) → русские слова озвучки (берётся ближайшее по времени)
+RUW = {"5000": ["пятому"], "some of": ["одной из самых"], "Mesopotamia": ["месопотамией"], "between the rivers": ["междуречьем"], "Persian": ["персидский"], "mostly": ["почти вся"],
+ "Tigris": ["тигр"], "the Euphrates": ["евфрат"], "Egypt": ["египетскими", "египет"], "Kish": ["киш"], "Lagash": ["лагаш"], "Nippur": ["ниппур"], "Umma": ["умма"], "Assyria": ["ассирия"], "Babylon": ["вавилон"], "Mitanni": ["митанни"], "the Hittites": ["хетты"], "the oldest": ["древнейшая"], "goddess": ["богини"], "one of them": ["один из них"], "sky god": ["бога неба"],
+ "to keep": ["для отчетности"], "a strip": ["полоса"], "called": ["гуэдена"], "built Uruk": ["строителя"], "the hero": ["героем"], "Sumerian": ["по-шумерски"], "but not": ["но единой"],
+ "again": ["нарушает"], "Akkad": ["аккад"], "Sumer": ["шумер"], "answer": ["подчиняются"], "north and south": ["север и юг"], "Lugalzagesi": ["лугальзагеси"], "leads him": ["приводит"],
+ "the gate": ["к воротам"], "Gutians": ["гутии"], "cupbearer": ["виночерпием"], "king": ["садится"], "Elam": ["элама"], "Iran": ["иранских"], "sacks": ["разоряет"], "Amorites": ["амореи"],
+ "about a hundred": ["около ста"], "and back": ["и обратно"], "in a single": ["за один день"], "ran from": ["сбегал"], "Ur": ["ур"], "a god": ["богом"], "the price": ["зерно дорожает"],
+ "all of": ["весь юг"], "its capital": ["столицей"], "1158": ["тысяча сто"], "Elam raids": ["элам совершает"], "the Kassite": ["касситской"], "in Akkadian": ["аккадской клинописью"],
+ "write to": ["в письмах"], "more than four": ["больше четырехсот"], "the longest": ["дольше любой"], "Kassites": ["касситы"], "but in Iran": ["а в иране"], "not in Iraq": ["не в ираке"],
+ "three thousand": ["три тысячи"], "Shutruk": ["шутрук"], "and the law": ["и стелу с законами"], "carries": ["увозит трофеи"], "the victory": ["победную"], "1595": ["тысяча пятьсот"],
+ "Mursili": ["мурсили"], "marches": ["приходит"], "the statue": ["статую"], "Louvre": ["лувре"], "Nimrud": ["нимруд"], "900s": ["с конца десятого"], "almost": ["почти каждый"],
+ "tribute": ["взял дань"], "Lachish": ["лахиш"], "Sennacherib": ["синаххериб"], "invades": ["вторгается"], "Israel": ["израильское"], "destroyed": ["исчезло"], "the ten": ["десятью"],
+ "Assyrians": ["ассирийцы"], "over two": ["за два с половиной"], "some four": ["около четырех"], "Ashur": ["ашшур"], "631": ["шестьсот тридцать"], "Nineveh": ["нинев"],
+ "of the ancient": ["древнего"], "the greatest": ["величайшая"], "from the Nile": ["от нила"], "to the mountains": ["до гор"], "Babylonians": ["вавилоняне"], "Medes": ["мидяне"],
+ "burns": ["сжигают"], "storms": ["штурмуют"], "Enkidu": ["энкиду"], "never": ["бессмертия", "своих царей", "никогда"], "Arabia": ["аравии"], "Belshazzar": ["валтасара"], "an oasis": ["оазисе"],
+ "ten years": ["десять лет"], "539": ["пятьсот тридцать"], "Cyrus": ["кир"], "defeats": ["разбивает"], "opens": ["открывает"], "destroys": ["разрушает"], "takes its": ["угоняет"],
+ "605": ["шестьсот пятого"], "Nebuchadnezzar": ["навуходоносоре"], "331": ["триста тридцать первом"], "Alexander": ["александр"], "June": ["в июне"], "dies": ["умирает здесь"],
+ "Seleucia": ["селевкию"], "slowly": ["постепенно"]}
+NRM = lambda s: s.lower().replace("\u0301", "").replace("ё", "е")
+def fwd(k, t):
+    p = WARP[k]
+    if t <= p[0][0]: return p[0][1] + (t - p[0][0])
+    for (x0, y0), (x1, y1) in zip(p, p[1:]):
+        if t <= x1: return y0 + (y1 - y0) * (t - x0) / (x1 - x0)
+    return p[-1][1] + (t - p[-1][0])
+WMISS = []
+_word0 = me_base.word
+def word_ru(ch, phrase, w):
+    te = _word0(ch, phrase, w); guess = fwd(ch, te); best = None
+    for r in TR[str(ch)]["rows"]:
+        if r["end"] < guess - 6 or r["start"] > guess + 6: continue
+        txt = NRM(r["text"])
+        for cand in RUW.get(w, []):
+            for m in re.finditer(r"(?<![а-я])" + re.escape(cand), txt):
+                tr_ = r["start"] + (r["end"] - r["start"]) * m.start() / max(1, len(txt))
+                ws = [s for x, s, e in TR[str(ch)]["asr"] if abs(s - tr_) < 0.6 and x]
+                if ws: tr_ = min(ws, key=lambda s: abs(s - tr_))
+                if best is None or abs(tr_ - guess) < abs(best - guess): best = tr_
+    if best is None: WMISS.append((ch, w)); return te
+    return inv(ch, best)
+me_base.word = word_ru; M.word = word_ru
 WR = {}
 for ch, v in LR.items():
     for s in v["segs"]:
@@ -89,3 +145,4 @@ if __name__ == "__main__":
         os.makedirs(f"{HERE}/out_ru", exist_ok=True)
         for n in sys.argv[2:]: t = time.time(); render(n, f"{HERE}/out_ru"); clear(M.SC[n]); print(n, round(time.time() - t, 1), flush=True)
     if MISS: print("NOT TRANSLATED:", sorted(MISS))
+    if WMISS: print("WORD NOT FOUND:", sorted(set(WMISS)))
