@@ -80,7 +80,7 @@ def wrap(s, maxc):
         l1, l2 = " ".join(ws[:i]), " ".join(ws[i:])
         if best is None or abs(len(l1) - len(l2)) < abs(len(best[0]) - len(best[1])): best = (l1, l2)
     return list(best) if best else [s]
-def tsize(s, wmax, top): return int(max(30, min(top, wmax / (max(1, len(s)) * 0.64))))
+def tsize(s, wmax, top): return int(max(30, min(top, wmax / (max(1, len(s)) * (0.71 if RU else 0.64)))))          # кириллица шире латиницы
 def column(d, t, x, its, ts, A, wmax, y0=None, big=150, ghost=0.0):
     """a centred column: first item large, last on a plaque, the rest grey; returns nothing"""
     rows = []
@@ -110,6 +110,10 @@ def framed(im, name, x, y, h, a):
     obj(im, name, x, y, h=h, a=a)
 
 PLATE_OBJ = {"p3b": "V32"}          # a plate with an object beside the words
+def _img_ok(n):
+    try: _load(n); return True
+    except KeyError: print("НЕТ ВСТАВКИ", n, "— плашка без предмета"); return False
+PLATE_OBJ = {k: v for k, v in PLATE_OBJ.items() if _img_ok(v)}
 GHOST = 0.3          # a plate is never an empty screen: every line is there from the first frame, dim, and lights up when it is spoken
 G = {}          # (chapter, window start) -> draw(im, d, t)
 def mk_plate(n, a, b, i, txt):

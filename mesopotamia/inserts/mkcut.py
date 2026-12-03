@@ -22,12 +22,12 @@ J = {  # ключ: (исходник, режим, opts)
 "V15": ("V15", "cut", {"fill": True}),
 "V16": ("V16", "cut", {"fill": True}),
 "V17": ("V17", "key", {"crop": (0.28, 0.03, 0.95, 0.44), "const": True, "thr": 26, "shadows": False}),
-"V18": ("V18", "key", {"sh": 110}),
+"V18": ("V18", "white", {}),          # ч/б скан на белом: фон — белое, связанное с краем кадра (3 дек, русская версия)
 "V19": ("V19", "cut", {"fill": True}),
 "V20": ("V20", "cut", {"fill": True}),
 "V21": ("V21", "cut", {"fill": True}),
 "V23": ("V23", "key", {"warm": 12}),
-"V24": ("V24", "key", {"warm": 10}),
+"V24": ("V24", "full", {"crop": (0.035, 0.045, 0.975, 0.955)}),          # исходник на тёплой стене: ключ не берёт, плита целиком (3 дек)
 "V22": ("V22", "full", {"crop": (0.055, 0.045, 0.97, 0.975)}),
 "V25": ("V25", "cut", {"fill": True}),
 "V26": ("V26", "full", {"crop": (0.37, 0.17, 0.98, 0.76)}),
@@ -63,5 +63,10 @@ if __name__ == "__main__":
         if o.get("crop"): c = o["crop"]; im = im.crop((int(c[0] * im.width), int(c[1] * im.height), int(c[2] * im.width), int(c[3] * im.height)))
         if max(im.size) > MAXS: im.thumbnail((MAXS, MAXS), Image.LANCZOS)
         if m == "full": im.save(f"{FULL}/{k}.jpg", quality=95); print(k, "full", im.size, flush=True); continue
+        if m == "white":
+            import numpy as np; from scipy import ndimage as ndi; from PIL import ImageFilter
+            a = np.asarray(im.convert("L")); lab, n = ndi.label(a > 236); e = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1]); e.discard(0)
+            obj = ndi.binary_fill_holes(ndi.binary_opening(~np.isin(lab, list(e)), iterations=2)); A = Image.fromarray((obj * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.0))
+            r = im.convert("RGBA"); r.putalpha(A); r = r.crop(A.point(lambda v: 255 if v > 24 else 0).getbbox()); r.save(f"{OUT}/{k}.png"); print(k, "white", r.size, flush=True); continue
         if m == "key": r = key(im, o.get("thr", 16), o.get("const", False), o.get("shadows", True), o.get("warm", 0), o.get("corner", "tl"), o.get("sh", 60)); r.save(f"{OUT}/{k}.png"); print(k, "key", r.size, flush=True); continue
         ses = ses or new_session("isnet-general-use"); r = cut(im, ses, o); r.save(f"{OUT}/{k}.png"); print(k, "cut", r.size, "LOW" if max(r.size) < 1000 else "", flush=True)
