@@ -1,4 +1,5 @@
 import sys, subprocess, os
+RUL=os.environ.get("AIM_LANG")=="ru"
 from PIL import Image, ImageDraw, ImageFont
 W,H,FPS=1920,1080,30
 BG=(17,17,17); WHITE=(242,240,235); GRAY=(120,124,128); DIM=(70,72,75); ACC=(242,194,48)
@@ -26,7 +27,10 @@ CH=[("CHAPTER 1","NOBODY FROM NOWHERE",550,539),
     ("CHAPTER 11","THE LAST ACHAEMENID",343,323),
     ("CHAPTER 12","WHAT THE TABLET SAYS",323,None)]
 SLUG=["nobody_from_nowhere","babylon_and_the_cylinder","darius_takes_control","the_operating_system","beating_distance","persepolis_and_the_receipts","the_price","xerxes_goes_west","seen_from_susa","rent_them","the_last_achaemenid","what_the_tablet_says"]
-CH=[(l,t,a,b,(f"{a}–{b} BC" if b else "323 BC → TODAY")) for l,t,a,b in CH]
+RUT=["НИКТО ИЗ НИОТКУДА","ВАВИЛОН И ЦИЛИНДР","ДАРИЙ БЕРЁТ ИСТОРИЮ В СВОИ РУКИ","ОПЕРАЦИОННАЯ СИСТЕМА","ПОБЕДИТЬ РАССТОЯНИЕ","ПЕРСЕПОЛЬ И РАСПИСКИ","ЦЕНА","КСЕРКС ИДЁТ НА ЗАПАД","ТА ЖЕ ВОЙНА, ВИД ИЗ СУЗ","НЕ МОЖЕШЬ ПОБЕДИТЬ — НАЙМИ","ПОСЛЕДНИЙ АХЕМЕНИД","ЧТО НАПИСАНО НА ТАБЛИЧКЕ"]
+BC=" до н. э." if RUL else " BC"
+if RUL: CH=[(f"ГЛАВА {i+1}",RUT[i],a,b) for i,(l,t,a,b) in enumerate(CH)]
+CH=[(l,t,a,b,(f"{a}–{b}{BC}" if b else ("323 до н. э. → СЕГОДНЯ" if RUL else "323 BC → TODAY"))) for l,t,a,b in CH]
 def fit(d,text,maxw=1600,size=150):
     while True:
         f=font(True,size)
@@ -50,9 +54,9 @@ def frame(i,t,first):
             d.line([(x,Y-10),(x,Y+10)],fill=GRAY,width=2)
             wide = (a is not None and b is not None and abs(xof(b)-xof(a))>=110)
             if y in (Y0,YE) or (y in (a,b) and wide and min(abs(x-X0),abs(x-X1))>=100):
-                s=f"{y} BC" if y in (Y0,YE) else str(y)
+                s=f"{y}{BC}" if y in (Y0,YE) else str(y)
                 w=d.textlength(s,font=F_TICK)
-                tx = x if y==Y0 else x-w/2
+                tx = x if y==Y0 else (x-w if y==YE and RUL else x-w/2)
                 d.text((tx,Y+26),s,font=F_TICK,fill=(ACC if y in (a,b) else GRAY))
     sp=ease((t-0.4)/0.9)
     if a is None:                      # before the scale: bar runs left from its start, arrow pointing left
@@ -83,10 +87,10 @@ if __name__=="__main__":
     mode=sys.argv[1]
     if mode=="test":
         for i,t in [(i,3.0) for i in range(12)]:
-            frame(i,t,i==0).resize((960,540)).save(f"test_{i:02d}.png")
+            frame(i,t,i==0).resize((960,540)).save(f"out/test_{i:02d}.png")
     else:
         i=int(mode); dur=3.5; n=int(dur*FPS)
-        name=f"out/persia_chapter_{i+1:02d}_{SLUG[i]}"; tmp=name+".tmp.mp4"
+        name=f"out/persia_{'ru_' if RUL else ''}chapter_{i+1:02d}_{SLUG[i]}"; tmp=name+".tmp.mp4"
         p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-crf","18","-preset","veryfast","-pix_fmt","yuv420p",tmp],stdin=subprocess.PIPE)
         for k in range(n): p.stdin.write(frame(i,k/FPS,i==0).tobytes())
         p.stdin.close()
