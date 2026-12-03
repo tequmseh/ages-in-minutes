@@ -98,12 +98,16 @@ def city(fr, name, a=1.0, side="r", size=21, label=None, dx=0, dy=0, r=5.5):
     off = r + 9; ax = {"r": (x + off, y, "l"), "l": (x - off, y, "r"), "t": (x, y - off - size * .5, "m"), "b": (x, y + off + size * .55, "m")}[side]
     WT(fr, ax[0] + dx, ax[1] + dy, txt, size=size, anchor=ax[2], a=a)
 def WT(fr, x, y, txt, size=21, w="s", anchor="l", sp=1.4, a=1.0, color=CREAM):
-    """белый текст с мягкой тёмной тенью"""
+    """белый текст с мягкой тёмной тенью (рисуется в маленьком окне, не во весь кадр)"""
     if a <= 0: return
-    f = font(w, s(size)); m = Image.new("L", fr.im.size, 0)
-    text_spaced(ImageDraw.Draw(m), (s(x), s(y)), txt, f, 255, sp, anchor)
+    f = font(w, s(size)); tw = text_w(txt, f, sp); asc, desc = f.getmetrics(); pad = int(s(8))
+    X, Y = s(x), s(y); x0 = X - (tw / 2 if anchor == "m" else tw if anchor == "r" else 0)
+    bx, by = int(x0) - pad, int(Y - (asc + desc) / 2) - pad; bw, bh = int(tw) + 2 * pad, int(asc + desc) + 2 * pad
+    m = Image.new("L", (bw, bh), 0)
+    text_spaced(ImageDraw.Draw(m), (X - bx, Y - by), txt, f, 255, sp, anchor)
     sh = m.filter(ImageFilter.MaxFilter(2 * int(s(1.4)) + 1)).filter(ImageFilter.GaussianBlur(s(2.2)))
-    fr.im.paste(DARK, (0, 0), sh.point(lambda v: int(v * 0.85 * a))); fr.im.paste(color, (0, 0), m.point(lambda v: int(v * a))); fr.d = ImageDraw.Draw(fr.im)
+    fr.im.paste(DARK, (bx, by, bx + bw, by + bh), sh.point(lambda v: int(v * 0.85 * a)))
+    fr.im.paste(color, (bx, by, bx + bw, by + bh), m.point(lambda v: int(v * a))); fr.d = ImageDraw.Draw(fr.im)
 def WTL(fr, lon, lat, txt, dx=0, dy=0, **kw):
     x, y = P(fr.cam, lon, lat); WT(fr, x + dx, y + dy, txt, **kw)
 def big(fr, lon, lat, txt, a=1.0, size=30, sp=7, dy=0, dx=0):
