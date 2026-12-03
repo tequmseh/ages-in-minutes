@@ -87,6 +87,7 @@ def build(n):
     miss = [o[0] for o in s["overlays"] if not os.path.exists(o[0])]
     if miss: sys.exit(f"missing: {miss}")
     gfx = f"{R}/tmp_gfx_ru_{n:02d}.mp4"; s["missing"] = []
+    if s.get("gfx") is None: s["gfx"] = lambda t: blank()[0]; s["gfx_windows"] = []          # глава без графики: чёрная подложка
     B._render_gfx(s, gfx, D, int(round(D * FPS)))
     ins = ["-i", s["card"], "-i", gfx]; fc = []; last = "[1:v]"; aud = []
     for k, (f, t0, t1, snd) in enumerate(s["overlays"]):
@@ -135,5 +136,6 @@ if __name__ == "__main__":
         import time
         for c in sys.argv[1:]:
             need = [o[0] for o in spec_ru(int(c))["overlays"]]
+            if os.path.exists(f"{R}/{'out_draft' if DRAFT else 'out'}_ru/ch{int(c):02d}.mp4") and not os.environ.get("FORCE"): print("skip", c); continue          # уже собрана (перезапуск цепочки)
             while not all(os.path.exists(f) for f in need): time.sleep(20)          # карты ещё рендерятся: ждать
             build(int(c))

@@ -66,6 +66,7 @@ if __name__ == "__main__":
     else:
         import time
         for n in sys.argv[2:]:
+            if os.path.exists(os.path.join(out, n + ".mp4")) and not os.environ.get("FORCE"): print(n, "skip", flush=True); continue          # уже отрендерена (перезапуск)
             L.LBL["3,000 MILES"] = "5000 КМ" if SC[n].ch == 12 else "ПОЧТИ 5000 КМ"          # гл. 12: «в пять тысяч километров шириной», без «почти»
             t0 = time.time(); render(SC[n], out); print(n, round(time.time() - t0, 1), flush=True)
         if L.MISS: print("MISS", sorted(L.MISS))
