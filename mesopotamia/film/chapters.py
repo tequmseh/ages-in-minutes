@@ -229,7 +229,7 @@ def spec(n):
         for a, b in wins:
             if a <= t < b: G[(n, a)](im, d, t)
         return im
-    mus = f"{C}/music/{n:02d}.wav"
+    mus = f"{C}/music{SUF}/{n:02d}.wav"          # ru: music_ru/ — открытие + куски трёх треков A/B/C (tools/music_ru.json)
     return dict(n=n, gfx=gfx, gfx_windows=wins, overlays=ov, stills=stills, card=card(n) if n else None, fade_out=1.2 if n == 12 else 0.5, dur=(LAY["12"]["dur"] + TAIL) if n == 12 else 0,
                 music=(mus, None, -27.0 if n == 0 else None) if os.path.exists(mus) else None)
 class _S(dict):
