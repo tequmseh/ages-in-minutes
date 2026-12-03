@@ -169,7 +169,8 @@ def obj_(im, name, x, y, h, a): obj(im, name, x, y, h=h, a=a)
 def mk_outro(n, a, b):
     def f(im, d, t):
         A = min(1.0, max(0.0, (b - t) / 1.2))
-        text(d, cx, 300, "AGES", 150, A * r(t, a + 0.3), sp=14); text(d, cx, 440, "IN MINUTES", 70, A * r(t, a + 0.6), sp=22, color=ACC)
+        if RU: text(d, cx, 360, "ПАНТЕОН", 150, A * r(t, a + 0.3), sp=14)          # русская версия выходит на канале «Пантеон»
+        else: text(d, cx, 300, "AGES", 150, A * r(t, a + 0.3), sp=14); text(d, cx, 440, "IN MINUTES", 70, A * r(t, a + 0.6), sp=22, color=ACC)
         if RU:
             text(d, cx, 620, "ЭТО БЫЛА МЕСОПОТАМИЯ ЗА ДВАДЦАТЬ МИНУТ", 36, A * r(t, at(12, "Это была Месопотамия")), sp=4, **GR)
             plaque(d, cx, 780, "ПОДПИШИТЕСЬ", 60, A * r(t, at(12, "подписывайтесь", -0.1)), sp=7); text(d, cx, 900, "КАКУЮ ЦИВИЛИЗАЦИЮ РАЗОБРАТЬ СЛЕДУЮЩЕЙ?", 34, A * r(t, at(12, "какую цивилизацию")), sp=4, **GR); return
