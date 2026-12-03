@@ -22,14 +22,18 @@ def norm(s):
 def _rows(n):
     out = []
     for r_ in TIM[str(n)]["rows"]:
-        ws = [(m.start(), norm(m.group())) for m in re.finditer(r"\S+", r_["text"])]; L = max(1, len(r_["text"]))
+        ws = [(m.start(), norm(m.group())) for m in re.finditer(r"[^\s\-]+" if RU else r"\S+", r_["text"])]; L = max(1, len(r_["text"]))          # ru: «Ур-Намму» — два слова
         out += [(r_["start"] + (r_["end"] - r_["start"]) * p / L, w[0]) for p, w in ws if w]
     return out
 ROWS = {n: _rows(n) for n in range(13)}
+def _eq(a, b):
+    """ru: падежи на экране и в голосе разные — «армия/армию», «бог/богом», «Ур/Уре»"""
+    if a == b or not RU: return a == b
+    return (min(len(a), len(b)) >= 2 and (a.startswith(b) or b.startswith(a))) or (min(len(a), len(b)) >= 4 and a[:4] == b[:4])
 def at(n, phrase, d=0.0, lo=0.0, hi=1e9):
     ws = norm(phrase); rw = ROWS[n]
     for i in range(len(rw) - len(ws) + 1):
-        if lo - 0.5 <= rw[i][0] <= hi and all(rw[i + k][1] == ws[k] for k in range(len(ws))): return rw[i][0] + d
+        if lo - 0.5 <= rw[i][0] <= hi and all(_eq(rw[i + k][1], ws[k]) for k in range(len(ws))): return rw[i][0] + d
     raise KeyError(phrase)
 # on-screen item -> the spoken words it stands for (numbers and symbols are spoken differently)
 WORDS = {"60 SECONDS": "sixty seconds", "60 MINUTES": "sixty minutes", "4,000 YEARS AGO": "four thousand", "69,000 GUESTS": "sixty-nine thousand", "69,574 GUESTS": "sixty-nine thousand", "3100 BC": "3100", "50,000 PEOPLE": "fifty thousand",
@@ -39,10 +43,10 @@ WORDS = {"60 SECONDS": "sixty seconds", "60 MINUTES": "sixty minutes", "4,000 YE
          "√2 = 1.414213": "square root", "91 M × 91 M × 91 M": "ninety-one", "1 MINA OF SILVER": "one mina", "40 MINAS": "forty minas", "NOT EVEN 10": "not even ten", "3300 BC": "3300", "TABLET XI": "tablet eleven", "THE 1850s": "1850s",
          "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "10": "ten", "12": "twelve", "15": "fifteen", "20": "twenty", "30": "thirty", "60": "sixty"}
 WORDS_RU = {"√2 = 1,414213": "корень из двух", "91 М × 91 М × 91 М": "девяноста одного", "ТАБЛИЧКА XI": "одиннадцатая табличка", "1850-Е": "пятидесятых", "720-Е ДО Н. Э.": "семьсот двадцатых",
-            "X ВЕК ДО Н. Э.": "десятого века", "ЗЕРНО ×60": "зерно дорожает", "ЗУБ = 2 СИКЛЯ СЕРЕБРА": "зуб", "1 МИНА СЕРЕБРА": "одну мину", "40 МИН": "сорок мин", "НЕ НАБРАЛОСЬ И 10": "не набралось",
-            "≈ 4 000 000": "четырёх миллионов", "30 000+ ТАБЛИЧЕК": "тридцати тысяч", "БОЛЬШЕ ЧЕМ ЧЕРЕЗ 1000 ЛЕТ": "больше чем через тысячу", "СТОЛИЦА БОЛЬШЕ 1000 ЛЕТ": "столицей", "400+ ЛЕТ": "четырёхсот",
-            "360°": "триста шестьдесят", "НА 300 ЛЕТ СТАРШЕ ХАММУРАПИ": "на три века", "АККАД + ШУМЕР": "Аккад и Шумер", "ОТ НИЛА": "от Нила", "ДО ГОР ИРАНА": "до гор Ирана", "РАВНЫЙ": "между равными", "ГЛАЗ": "око за око",
-            "ПРОСТОЛЮДИН": "простолюдина", "РАБ": "раба", "КТО ТЫ": "кто ты", "ОКО ЗА ОКО": "выколол глаз", "СТРОИТЕЛЯ ДОЛЖНО УБИТЬ": "строителя"}
+            "X ВЕК ДО Н. Э.": "десятого века", "ЗЕРНО ×60": "зерно дорожает", "ЗУБ = 2 СИКЛЯ СЕРЕБРА": "зуб", "1 МИНА СЕРЕБРА": "одну мину", "40 МИН ЗОЛОТА": "сорок мин", "НЕ НАБРАЛОСЬ И 10": "не набралось",
+            "≈ 4 000 000": "четырёх миллионов", "30 000+ ТАБЛИЧЕК": "тридцати тысяч", "СПУСТЯ БОЛЬШЕ 1000 ЛЕТ": "больше чем через тысячу", "СТОЛИЦА БОЛЬШЕ 1000 ЛЕТ": "столицей", "400+ ЛЕТ": "четырёхсот",
+            "360°": "триста шестьдесят", "НА 300 ЛЕТ СТАРШЕ ХАММУРАПИ": "на три века", "АККАД + ШУМЕР": "Аккад и Шумер", "ОТ НИЛА": "от Нила", "ДО ГОР ИРАНА": "до гор Ирана", "ТОЛЬКО МЕЖДУ РАВНЫМИ": "между равными", "ВСЁ ЗАВИСЕЛО ОТ ТОГО, КТО ТЫ": "зависело от того",
+            "ПРОСТОЛЮДИН": "простолюдина", "РАБ": "раба", "КТО ТЫ": "кто ты", "ОКО ЗА ОКО": "выколол глаз", "СТРОИТЕЛЯ ДОЛЖНО УБИТЬ": "строителя", "ЛЬВЫ": "львов", "ГОРА": "горе", "50 000 ЖИТЕЛЕЙ": "пятидесяти тысяч", "КЛИНОПИСЬ": "название клинопись"}
 if RU: WORDS = {**{k.replace(" ", "\u00a0"): v for k, v in WORDS_RU.items()}, **WORDS_RU}
 NB = "\u00a0"
 def nbsp(s): s = re.sub(r"(\d) (?=\d{3})", r"\1" + NB, s); s = s.replace("ДО Н. Э.", f"ДО{NB}Н.{NB}Э.").replace(" Н. Э.", f"{NB}Н.{NB}Э."); return re.sub(r"(\d) (?=(ДО|Н\.|ЛЕТ|МИН|М |КМ|ГОСТ|ЖИТ|КУВШ|БУРД|ТАБЛ|ПРЕДМ|МЕС|ЗАКОН|СИКЛ|МИНУТ|СЕКУНД|МЕТР))", r"\1" + NB, s)
@@ -59,7 +63,7 @@ def times(n, its, a, b, first_now=False):
     """voice-over second for every item: the phrase itself, a shorter start of it, one of its longer words; otherwise spaced evenly between its neighbours"""
     ts = []; cur = a - 0.4
     for s in its:
-        t = None; ws = norm(WORDS.get(s, WORDS.get(s.replace("\u00a0", " "), s))); cands = [ws[:k] for k in range(len(ws), 1, -1)] + [[w] for w in ws if len(w) >= 4 or s in WORDS]
+        t = None; ws = norm(WORDS.get(s, WORDS.get(s.replace("\u00a0", " "), s))); cands = [ws[:k] for k in range(len(ws), 1, -1)] + [[w] for w in ws if len(w) >= 4 or s in WORDS or len(ws) == 1]
         for c in cands:
             try: t = at(n, " ".join(c), -0.12, max(cur + 0.3, a - 0.4), b - 0.3); break
             except KeyError: pass
@@ -203,6 +207,9 @@ def clip_caps(n, a, b, txt, k):
     its = parse(txt)
     if n == 0 and a > 37: its = [x for x in its if x not in ("MESOPOTAMIA", "IT TAKES TWENTY MINUTES", "МЕСОПОТАМИЯ", "У НАС ДВАДЦАТЬ МИНУТ", "У" + NB + "НАС ДВАДЦАТЬ МИНУТ")]
     ts = times(n, its, a, b); out = []
+    if RU:          # быстрый перечень («колесницы, конница…»): каждая подпись держится не меньше 0,7 с, следующая сдвигается
+        for j in range(1, len(ts)): ts[j] = min(max(ts[j], ts[j - 1] + 0.7), b - 0.8)
+        for j in range(len(ts) - 2, -1, -1): ts[j] = max(min(ts[j], ts[j + 1] - 0.7), a + 0.1)
     for j, s in enumerate(its):
         t1 = ts[j + 1] - 0.05 if j + 1 < len(its) else b - 0.15
         if t1 - ts[j] > 0.6: out.append((cap(f"c{n:02d}_{k}_{j}", s), ts[j], t1))
