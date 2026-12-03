@@ -1,9 +1,7 @@
 #!/bin/bash
 # Persia RU: все главы мастером, открытие, хвост, склейка. Главы ждут свои карты (build_ru.py).
 cd "$(dirname "$0")"
-python3 build_ru.py 1 3 5 7 9 11 > log_ru_a.txt 2>&1 & A=$!
-python3 build_ru.py 2 6 8 10 12 4 > log_ru_b.txt 2>&1 & B=$!
-wait $A || exit 1; wait $B || exit 1
+python3 build_ru.py 1 2 3 5 6 7 8 9 10 11 12 4 >> log_ru_a.txt 2>&1 || exit 1          # одна очередь: при двух картах в рендере две сборки параллельно не влезают в память
 until [ -f ../maps/out_ru/00_cold_open.mp4 ] && ! pgrep -f "render .*00_cold_open" >/dev/null; do sleep 20; done
 ( cd ../coldopen && AIM_LANG=ru python3 coldopen.py render ) || exit 1
 ./final_extra_ru.sh 00 && ./final_extra_ru.sh 13 || exit 1
