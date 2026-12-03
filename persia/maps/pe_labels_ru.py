@@ -66,6 +66,7 @@ LBL = {
 "WHERE COINS WERE INVENTED": "ЗДЕСЬ ПРИДУМАЛИ МОНЕТЫ", "WHO BUILT HIS PALACE": "КТО СТРОИЛ ЕГО ДВОРЕЦ", "XENOPHON WROTE THE BOOK": "КСЕНОФОНТ НАПИСАЛ ОБ ЭТОМ КНИГУ", "XERXES": "КСЕРКС",
 "XERXES GOES HOME": "КСЕРКС ВОЗВРАЩАЕТСЯ ДОМОЙ", "XERXES IS NOT SHORT OF GREEK HELP": "ГРЕКОВ У КСЕРКСА И У САМОГО ХВАТАЕТ", "XERXES' FLEET": "ФЛОТ КСЕРКСА", "XERXES, WATCHING FROM THE SHORE": "КСЕРКС НАБЛЮДАЕТ С БЕРЕГА",
 # города и места (ключи словаря C в pe_base.py)
+"AN EXILED KING RIDES WITH XERXES": "С НИМ ЕДЕТ ИЗГНАННЫЙ ЦАРЬ СПАРТЫ",
 "ABYDOS": "АБИДОС", "AEGOSPOTAMI": "ЭГОСПОТАМЫ", "AMPE": "АМПА", "ARBELA": "АРБЕЛЫ", "ATHENS": "АФИНЫ", "ATHOS": "АФОН", "BABYLON": "ВАВИЛОН", "BACTRA": "БАКТРЫ", "BEHISTUN": "БЕХИСТУН",
 "CUNAXA": "КУНАКСА", "DAMASCUS": "ДАМАСК", "DELPHI": "ДЕЛЬФЫ", "ECBATANA": "ЭКБАТАНЫ", "ELEPHANTINE": "ЭЛЕФАНТИНА", "EPHESUS": "ЭФЕС", "ERETRIA": "ЭРЕТРИЯ", "GAUGAMELA": "ГАВГАМЕЛЫ", "GAZA": "ГАЗА",
 "GORDION": "ГОРДИОН", "GRANICUS": "ГРАНИК", "HALICARNASSUS": "ГАЛИКАРНАС", "HECATOMPYLOS": "ГЕКАТОМПИЛ", "ISSUS": "ИСС", "JERUSALEM": "ИЕРУСАЛИМ", "LADE": "ЛАДА", "LEBANON": "ЛИВАН",
@@ -76,6 +77,7 @@ LBL = {
 MISS = set()
 def tr(s):
     if s in LBL: return LBL[s]
+    if " · " in s: return " · ".join(tr(x) for x in s.split(" · "))
     m = re.fullmatch(r"(\d+) BC", s)
     if m: return m.group(1) + " ДО Н. Э."
     if re.search("[A-Z]{2}", s): MISS.add(s)

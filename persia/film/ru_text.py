@@ -1,6 +1,6 @@
 # Русские надписи «Персии»: английская строка из chapters.py / coldopen.py → русская. Формулировки повторяют русскую озвучку.
 RU = {
-"20,000 TABLETS": "20 000 ТАБЛИЧЕК", "23 DELEGATIONS": "23 ДЕЛЕГАЦИИ", "A BRITISH OFFICER": "БРИТАНСКИЙ ОФИЦЕР", "A CLAY CYLINDER": "ГЛИНЯНЫЙ ЦИЛИНДР",
+"10,000": "10 000", "20,000 TABLETS": "20 000 ТАБЛИЧЕК", "23 DELEGATIONS": "23 ДЕЛЕГАЦИИ", "A BRITISH OFFICER": "БРИТАНСКИЙ ОФИЦЕР", "A CLAY CYLINDER": "ГЛИНЯНЫЙ ЦИЛИНДР",
 "A GOLD COIN WITH A ROYAL ARCHER ON IT": "ЗОЛОТАЯ МОНЕТА С ЦАРЁМ-ЛУЧНИКОМ", "A GOVERNOR FOR THE GREAT KING": "НАМЕСТНИК ВЕЛИКОГО ЦАРЯ",
 "A PRESS RELEASE CARVED IN STONE": "ПРЕСС-РЕЛИЗ, ВЫСЕЧЕННЫЙ В КАМНЕ", "A PRIEST STOLE THE THRONE": "ТРОН ЗАХВАТИЛ ЖРЕЦ",
 "A REPLACEMENT STEPS IN AT ONCE": "ЕГО МЕСТО ТУТ ЖЕ ЗАНИМАЕТ ДРУГОЙ", "A REPLICA AT THE": "КОПИЯ ХРАНИТСЯ В", "UNITED NATIONS": "ООН",

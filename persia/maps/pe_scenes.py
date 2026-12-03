@@ -1,6 +1,7 @@
 """Persia in 20 Minutes: map scenes, timed to the recorded voiceover (chapter seconds).
 usage: python3 pe_scenes.py list | still name@t,t (chapter seconds) | sheet [names] | render names..."""
 from pe_base import *
+RU_LANG = os.environ.get("AIM_LANG") == "ru"
 
 A_EGEAN = cam_box(19.5, 31.5, 35.2, 41.8)
 # ================= 0. Cold open, VO 42.8-59.0: the size of it, then the timeline
@@ -16,10 +17,12 @@ def _(fr, t):
     a1 = fr.R(53.4, 0.6); a2 = fr.R(56.4, 0.6)
     if a1 > 0:
         x0, y0 = 150, 850; u = 2.6                          # px per year
-        alpha_draw(fr, lambda d, c: d.rectangle([s(x0 - 40), s(y0 - 62), s(x0 + 250 * u + 330), s(y0 + 120)], fill=c), INK, a1 * 0.92)
+        yb = y0 + 46 if RU_LANG else y0 + 120          # Russian voiceover has no US comparison: one bar only
+        alpha_draw(fr, lambda d, c: d.rectangle([s(x0 - 40), s(y0 - 62), s(x0 + 250 * u + 330), s(yb)], fill=c), INK, a1 * 0.92)
         k1 = fr.R(53.6, 1.2); k2 = fr.R(56.6, 1.4)
         alpha_draw(fr, lambda d, c: d.rectangle([s(x0), s(y0 - 22), s(x0 + 220 * u * k1), s(y0 + 22)], fill=c), YELLOW, a1)
         T(fr, x0, y0 - 42, "PERSIAN EMPIRE", size=17, sp=4, color=WHITE, a=a1); T(fr, x0 + 220 * u + 22, y0, "220 YEARS", size=30, w="b", sp=2, color=WHITE, a=fr.R(54.2, 0.5))
+        if RU_LANG: return
         alpha_draw(fr, lambda d, c: d.rectangle([s(x0), s(y0 + 58), s(x0 + 250 * u * k2), s(y0 + 102)], fill=c), (150, 150, 150), a2)
         T(fr, x0, y0 + 40, "UNITED STATES", size=17, sp=4, color=WHITE, a=a2); T(fr, x0 + 250 * u + 22, y0 + 80, "250 YEARS", size=30, w="b", sp=2, color=WHITE, a=fr.R(57.5, 0.5))
 
