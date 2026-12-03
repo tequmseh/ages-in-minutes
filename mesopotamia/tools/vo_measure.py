@@ -3,13 +3,13 @@
 # Запуск: python3 vo_measure.py <папка с mp3> <script.md> <vo_measure.json>
 import subprocess,re,glob,json,os,sys,shutil
 src,script,outp=sys.argv[1:4]
-D='/home/claude/vo_meso'; os.makedirs(D,exist_ok=True)
+D=os.environ.get('VO_DIR','/home/claude/vo_meso'); os.makedirs(D,exist_ok=True)
 words={}
 t=open(script).read()
 for p in re.split(r'^### ',t,flags=re.M)[1:]:
     title,body=p.split('\n',1)
     n=title.split('.')[0].strip()
-    if n=='Outro': n='12o'
+    if not n.isdigit(): n='12o'  # Outro / Концовка
     words[n]=len(re.sub(r'\[[^\]]*\]','',body).split())
 words['12']+=words.pop('12o')
 out=[]
