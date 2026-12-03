@@ -23,7 +23,7 @@ def voice_gain(f, target=-14.0):
     for _ in range(3): g += target - meas(g)
     return g
 def build(spec):
-    n = spec["n"]; import glob; vo = sorted(glob.glob(f"{ROOT}/../vo/vo{n:02d}.*"))[0]; D = max(dur(vo), spec.get("dur", 0)); od = "out_draft" if DRAFT else "out"; out = f"{ROOT}/{od}/ch{n:02d}.mp4"; os.makedirs(f"{ROOT}/{od}", exist_ok=True)
+    n = spec["n"]; import glob; RU = os.environ.get("AIM_LANG") == "ru"; vo = sorted(glob.glob(f"{ROOT}/../{'vo_ru' if RU else 'vo'}/vo{n:02d}.*"))[0]; D = max(dur(vo), spec.get("dur", 0)); od = ("out_draft" if DRAFT else "out") + ("_ru" if RU else ""); out = f"{ROOT}/{od}/ch{n:02d}.mp4"; os.makedirs(f"{ROOT}/{od}", exist_ok=True)
     spec = dict(spec); spec["missing"] = [(os.path.basename(o[0])[:-4], o[1], o[2]) for o in spec["overlays"] if not os.path.exists(o[0])]
     spec["overlays"] = [o for o in spec["overlays"] if os.path.exists(o[0])]
     if spec["missing"] and not DRAFT: sys.exit(f"missing clips: {spec['missing']}")

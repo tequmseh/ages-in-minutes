@@ -25,7 +25,11 @@ CH=[("CHAPTER 1","BETWEEN THE RIVERS",-5000,-3500,"5000–3500 BC"),
     ("CHAPTER 10","THE LIBRARY",-668,-612,"668–612 BC"),
     ("CHAPTER 11","BABYLON",-605,-539,"605–539 BC"),
     ("CHAPTER 12","WHAT REMAINS",-331,None,"331 BC → TODAY")]
-def fmt(y): return f"{-y} BC" if y<0 else f"AD {y}"
+RU=os.environ.get("AIM_LANG")=="ru"
+if RU:          # русские карточки глав: те же годы, подписи по-русски
+    _T=["МЕЖДУРЕЧЬЕ","ПЕРВЫЙ ГОРОД","БОГИ И СОСЕДИ","ПЕРВЫЙ ИМПЕРАТОР","УР","ХАММУРАПИ","ШЕСТЬДЕСЯТ","ЧУЖИЕ НА ТРОНЕ","АССИРИЯ","БИБЛИОТЕКА","ВАВИЛОН","ЧТО ОСТАЛОСЬ"]
+    CH=[(f"ГЛАВА {i+1}",_T[i],a_,b_,("331 ДО Н. Э. → СЕГОДНЯ" if i==11 else r_.replace(" BC"," ДО Н. Э."))) for i,(l_,t_,a_,b_,r_) in enumerate(CH)]
+def fmt(y): return ((f"{-y} ДО Н. Э." if y<0 else f"{y} Н. Э.") if y in (Y0,YE) else str(abs(y))) if RU else (f"{-y} BC" if y<0 else f"AD {y}")
 TICKS=sorted({y for _,_,a_,b_,_ in CH for y in (a_,b_) if y}|{Y0,YE})
 SLUG=["between_the_rivers","the_first_city","gods_and_neighbours","the_first_emperor","ur","hammurabi","sixty","strangers_on_the_throne","assyria","the_library","babylon","what_remains"]
 def fit(d,text,maxw=1600,size=150):
@@ -88,7 +92,7 @@ if __name__=="__main__":
             frame(i,t,i==0).resize((960,540)).save(f"test_{i:02d}.png")
     else:
         i=int(mode); dur=3.5; n=int(dur*FPS)
-        name=f"out/mesopotamia_chapter_{i+1:02d}_{SLUG[i]}"; tmp=name+".tmp.mp4"
+        name=f"out/mesopotamia{'_ru' if RU else ''}_chapter_{i+1:02d}_{SLUG[i]}"; tmp=name+".tmp.mp4"
         p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-crf","18","-preset","veryfast","-pix_fmt","yuv420p",tmp],stdin=subprocess.PIPE)
         for k in range(n): p.stdin.write(frame(i,k/FPS,i==0).tobytes())
         p.stdin.close()

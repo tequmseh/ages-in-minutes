@@ -6,12 +6,19 @@ from PIL import ImageFilter
 import os, json, re
 R = os.path.dirname(os.path.abspath(__file__)); C = os.path.dirname(R); cx = W // 2
 GR = dict(color=GRAY, bold=False)
-LAY = json.load(open(f"{C}/layout.json")); MAPS = json.load(open(f"{C}/maps.json")); TIM = json.load(open(f"{C}/timing.json")); CLIPS = json.load(open(f"{C}/clips.json"))["clips"]
+LANG = os.environ.get("AIM_LANG", "en"); RU = LANG == "ru"; SUF = "_ru" if RU else ""          # AIM_LANG=ru: Russian version (layout_ru, timing_ru, maps_ru, clips_ru; words after "||")
+LAY = json.load(open(f"{C}/layout{SUF}.json")); MAPS = json.load(open(f"{C}/maps{SUF}.json")); TIM = json.load(open(f"{C}/timing{SUF}.json")); CLIPS = json.load(open(f"{C}/clips{SUF}.json"))["clips"]
 TAIL = 17.6          # black tail after the outro, s: the film must not be shorter than 20:00
-def card(n): return [f"{C}/out/{f}" for f in sorted(os.listdir(f"{C}/out")) if f.startswith(f"mesopotamia_chapter_{n:02d}_")][0]
+def card(n): return [f"{C}/out/{f}" for f in sorted(os.listdir(f"{C}/out")) if f.startswith(f"mesopotamia{SUF}_chapter_{n:02d}_")][0]
 
 # ---------------------------------------------------------------- words on screen -> voice-over time
-def norm(s): return re.sub(r"[^a-z0-9 ]+", " ", s.lower().replace("’", "'").replace("'", "")).split()
+def norm(s):
+    if RU:          # Russian: digits spoken as words, words compared by their first five letters (cases differ between screen and voice)
+        from num2words import num2words
+        s = re.sub(r"(\d)[ \u00a0](?=\d{3})", r"\1", s.lower().replace("\u0301", "").replace("ё", "е"))
+        s = re.sub(r"\d+", lambda m: " " + num2words(int(m.group()), lang="ru") + " ", s)
+        return [w[:5] for w in re.findall(r"[а-яa-z]+", s) if w not in ("н", "э")]
+    return re.sub(r"[^a-z0-9 ]+", " ", s.lower().replace("’", "'").replace("'", "")).split()
 def _rows(n):
     out = []
     for r_ in TIM[str(n)]["rows"]:
@@ -31,7 +38,18 @@ WORDS = {"60 SECONDS": "sixty seconds", "60 MINUTES": "sixty minutes", "4,000 YE
          "1872": "1872", "AD 79": "79", "APRIL 2003": "April 2003", "15,000 OBJECTS": "fifteen thousand", "5,000 YEARS": "five thousand", "2,000 YEARS": "two thousand", "1,000+ YEARS LATER": "thousand years", "A TOOTH = 2 SHEKELS OF SILVER": "tooth",
          "√2 = 1.414213": "square root", "91 M × 91 M × 91 M": "ninety-one", "1 MINA OF SILVER": "one mina", "40 MINAS": "forty minas", "NOT EVEN 10": "not even ten", "3300 BC": "3300", "TABLET XI": "tablet eleven", "THE 1850s": "1850s",
          "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "10": "ten", "12": "twelve", "15": "fifteen", "20": "twenty", "30": "thirty", "60": "sixty"}
+WORDS_RU = {"√2 = 1,414213": "корень из двух", "91 М × 91 М × 91 М": "девяноста одного", "ТАБЛИЧКА XI": "одиннадцатая табличка", "1850-Е": "пятидесятых", "720-Е ДО Н. Э.": "семьсот двадцатых",
+            "X ВЕК ДО Н. Э.": "десятого века", "ЗЕРНО ×60": "зерно дорожает", "ЗУБ = 2 СИКЛЯ СЕРЕБРА": "зуб", "1 МИНА СЕРЕБРА": "одну мину", "40 МИН": "сорок мин", "НЕ НАБРАЛОСЬ И 10": "не набралось",
+            "≈ 4 000 000": "четырёх миллионов", "30 000+ ТАБЛИЧЕК": "тридцати тысяч", "БОЛЬШЕ ЧЕМ ЧЕРЕЗ 1000 ЛЕТ": "больше чем через тысячу", "СТОЛИЦА БОЛЬШЕ 1000 ЛЕТ": "столицей", "400+ ЛЕТ": "четырёхсот",
+            "360°": "триста шестьдесят", "НА 300 ЛЕТ СТАРШЕ ХАММУРАПИ": "на три века", "АККАД + ШУМЕР": "Аккад и Шумер", "ОТ НИЛА": "от Нила", "ДО ГОР ИРАНА": "до гор Ирана", "РАВНЫЙ": "между равными", "ГЛАЗ": "око за око",
+            "ПРОСТОЛЮДИН": "простолюдина", "РАБ": "раба", "КТО ТЫ": "кто ты", "ОКО ЗА ОКО": "выколол глаз", "СТРОИТЕЛЯ ДОЛЖНО УБИТЬ": "строителя"}
+if RU: WORDS = {**{k.replace(" ", "\u00a0"): v for k, v in WORDS_RU.items()}, **WORDS_RU}
+NB = "\u00a0"
+def nbsp(s): s = re.sub(r"(\d) (?=\d{3})", r"\1" + NB, s); s = s.replace("ДО Н. Э.", f"ДО{NB}Н.{NB}Э.").replace(" Н. Э.", f"{NB}Н.{NB}Э."); return re.sub(r"(\d) (?=(ДО|Н\.|ЛЕТ|МИН|М |КМ|ГОСТ|ЖИТ|КУВШ|БУРД|ТАБЛ|ПРЕДМ|МЕС|ЗАКОН|СИКЛ|МИНУТ|СЕКУНД|МЕТР))", r"\1" + NB, s)
 def parse(txt):
+    if RU:
+        if "||" not in txt: return []
+        return [nbsp(x.strip()) for x in re.split(r" · | → | ↔ | ← ", txt.split("||", 1)[1].strip()) if x.strip()]
     txt = re.sub(r"\([^)]*\)\.?", "", txt); tk = txt.split(" "); k = max([i for i, w in enumerate(tk) if re.search("[А-Яа-яЁё]", w)], default=-1)
     tk = [w for w in tk[k + 1:] if w]
     for j in (0, 1):          # a Latin tail of the Russian description ("Ур III.", "YBC 7289.")
@@ -41,7 +59,7 @@ def times(n, its, a, b, first_now=False):
     """voice-over second for every item: the phrase itself, a shorter start of it, one of its longer words; otherwise spaced evenly between its neighbours"""
     ts = []; cur = a - 0.4
     for s in its:
-        t = None; ws = norm(WORDS.get(s, s)); cands = [ws[:k] for k in range(len(ws), 1, -1)] + [[w] for w in ws if len(w) >= 4 or s in WORDS]
+        t = None; ws = norm(WORDS.get(s, WORDS.get(s.replace("\u00a0", " "), s))); cands = [ws[:k] for k in range(len(ws), 1, -1)] + [[w] for w in ws if len(w) >= 4 or s in WORDS]
         for c in cands:
             try: t = at(n, " ".join(c), -0.12, max(cur + 0.3, a - 0.4), b - 0.3); break
             except KeyError: pass
@@ -108,7 +126,8 @@ def mk_plate(n, a, b, i, txt):
                 if aa > 0: d.rectangle([cx - w / 2, y - 12, cx + w / 2, y + 12], fill=col(GRAY if k < 17 else WHITE, aa))
             plaque(d, cx, 960, its[-1], 54, A, sp=6)
         elif i in ("p7c", "p11c", "p12b"):
-            la, lb = {"p7c": ("1800 BC", "PYTHAGORAS"), "p11c": ("NARAM-SIN ~2250 BC", "NABONIDUS ~550 BC"), "p12b": ("3300 BC · URUK", "AD 79 · URUK")}[i]
+            la, lb = ({"p7c": ("1800 ДО Н. Э.", "ПИФАГОР"), "p11c": ("НАРАМ-СИН ~2250 ДО Н. Э.", "НАБОНИД ~550 ДО Н. Э."), "p12b": ("3300 ДО Н. Э. · УРУК", "79 Н. Э. · УРУК")} if RU else
+                      {"p7c": ("1800 BC", "PYTHAGORAS"), "p11c": ("NARAM-SIN ~2250 BC", "NABONIDUS ~550 BC"), "p12b": ("3300 BC · URUK", "AD 79 · URUK")})[i]; la, lb = (nbsp(la), nbsp(lb)) if RU else (la, lb)
             tscale(d, t, 360, 1560, 470, la, lb, a + 0.3, min(3.0, (b - a) * 0.5), A)
             rest = {"p7c": its[2:], "p11c": its[2:], "p12b": []}[i]; rt = ts[len(its) - len(rest):]
             if rest: column(d, t, cx, rest, rt, A, 1500, y0=760, big=70, ghost=GHOST)
@@ -151,6 +170,9 @@ def mk_outro(n, a, b):
     def f(im, d, t):
         A = min(1.0, max(0.0, (b - t) / 1.2))
         text(d, cx, 300, "AGES", 150, A * r(t, a + 0.3), sp=14); text(d, cx, 440, "IN MINUTES", 70, A * r(t, a + 0.6), sp=22, color=ACC)
+        if RU:
+            text(d, cx, 620, "ЭТО БЫЛА МЕСОПОТАМИЯ ЗА ДВАДЦАТЬ МИНУТ", 36, A * r(t, at(12, "Это была Месопотамия")), sp=4, **GR)
+            plaque(d, cx, 780, "ПОДПИШИТЕСЬ", 60, A * r(t, at(12, "подписывайтесь", -0.1)), sp=7); text(d, cx, 900, "КАКУЮ ЦИВИЛИЗАЦИЮ РАЗОБРАТЬ СЛЕДУЮЩЕЙ?", 34, A * r(t, at(12, "какую цивилизацию")), sp=4, **GR); return
         text(d, cx, 620, "THAT WAS MESOPOTAMIA IN TWENTY MINUTES", 36, A * r(t, at(12, "That was Mesopotamia")), sp=4, **GR)
         plaque(d, cx, 780, "SUBSCRIBE", 60, A * r(t, at(12, "subscribe", -0.1)), sp=7); text(d, cx, 900, "WHICH CIVILIZATION SHOULD WE COVER NEXT?", 34, A * r(t, at(12, "which civilization")), sp=4, **GR)
     G[(n, a)] = f
@@ -166,15 +188,15 @@ def cap(key, line, size=40, y=960, sp=3):
 def title_still():
     def mk():
         im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); g = Image.linear_gradient("L").resize((W, 520)); m = Image.new("L", (W, H), 0); m.paste(g.point(lambda v: int(v * 0.85)), (0, H - 520))
-        im.paste(BG + (255,), (0, 0), m); d = ImageDraw.Draw(im); f = font(True, 150); s = "MESOPOTAMIA"; w = tw(d, s, f, 10); x = cx - w / 2
+        im.paste(BG + (255,), (0, 0), m); d = ImageDraw.Draw(im); f = font(True, 150); s = "МЕСОПОТАМИЯ" if RU else "MESOPOTAMIA"; w = tw(d, s, f, 10); x = cx - w / 2
         for ch in s: d.text((x, 730), ch, font=f, fill=WHITE + (255,)); x += d.textlength(ch, font=f) + 10
-        f2 = font(True, 56); s2 = "IN 20 MINUTES"; w = tw(d, s2, f2, 16); x = cx - w / 2
+        f2 = font(True, 56); s2 = "ЗА 20 МИНУТ" if RU else "IN 20 MINUTES"; w = tw(d, s2, f2, 16); x = cx - w / 2
         for ch in s2: d.text((x, 920), ch, font=f2, fill=ACC + (255,)); x += d.textlength(ch, font=f2) + 16
         p = f"{R}/tmp_panel_title.png"; im.save(p); return p
     return mk
 def clip_caps(n, a, b, txt, k):
     its = parse(txt)
-    if n == 0 and a > 37: its = [x for x in its if x not in ("MESOPOTAMIA", "IT TAKES TWENTY MINUTES")]
+    if n == 0 and a > 37: its = [x for x in its if x not in ("MESOPOTAMIA", "IT TAKES TWENTY MINUTES", "МЕСОПОТАМИЯ", "У НАС ДВАДЦАТЬ МИНУТ", "У" + NB + "НАС ДВАДЦАТЬ МИНУТ")]
     ts = times(n, its, a, b); out = []
     for j, s in enumerate(its):
         t1 = ts[j + 1] - 0.05 if j + 1 < len(its) else b - 0.15
@@ -186,7 +208,7 @@ def clip_use(nm, n, a):
     u = [x for x in CLIPS[nm]["uses"] if x["ch"] == n and abs(x["t0"] - a) < 0.05][0]; return f"{C}/clips/{nm}.mp4", u["in"], u.get("speed", 1.0)
 def map_clip(n, i, a):
     for nm, m in MAPS.items():
-        if m["ch"] == n and m["id"] == i and m["t0"] - 0.01 <= a < m["t1"]: return f"{C}/maps/out_look/{nm}.mp4", a - m["t0"]
+        if m["ch"] == n and m["id"] == i and m["t0"] - 0.01 <= a < m["t1"]: return f"{C}/maps/{'out_ru' if RU else 'out_look'}/{nm}.mp4", a - m["t0"]
     raise KeyError((n, i, a))
 def spec(n):
     segs = LAY[str(n)]["segs"]; ov = []; wins = []; stills = []
@@ -196,7 +218,7 @@ def spec(n):
         else:
             if (n, a) not in G: (mk_outro(n, a, b) if kind == "CARD" else mk_plate(n, a, b, i, txt) if kind == "PLATE" else mk_ins(n, a, b, i, txt))
             wins.append((a, b))
-    if n == 0: stills.append((title_still(), at(0, "It takes twenty", -0.3), segs[-1][1]))
+    if n == 0: stills.append((title_still(), at(0, "у нас двадцать" if RU else "It takes twenty", -0.3), segs[-1][1]))
     def gfx(t):
         im, d = blank()
         for a, b in wins:

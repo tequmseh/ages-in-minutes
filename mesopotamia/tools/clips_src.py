@@ -1,6 +1,6 @@
 """clips.json: точка входа каждого показа ролика. Окна — из layout.json. Показы одного ролика идут по исходнику подряд; если исходника не хватает, куски делят его равномерно (перекрываются)."""
 import json, os, subprocess
-C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); L = json.load(open(f"{C}/layout.json")); HEAD = 0.3
+C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SUF = "_ru" if os.environ.get("AIM_LANG") == "ru" else ""; L = json.load(open(f"{C}/layout{SUF}.json")); HEAD = 0.3
 OVR = {}          # (ролик, глава, t0) -> секунда входа, если показ надо сдвинуть после просмотра
 def dur(f): return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
 uses = {}
@@ -15,5 +15,5 @@ for nm in sorted(uses):
         lst.append(dict(ch=n, t0=a, len=ln, **{"in": round(t, 2)}, speed=1.0)); pos += ln
         assert t + ln <= D + 0.01, (nm, n, a, "ролик короче окна")
     out[nm] = dict(file=f"{nm}.mp4", dur=D, uses=lst)
-json.dump(dict(_note="Точки входа роликов по показам: in — секунда исходника, speed — скорость. Окна из layout.json. Собирается tools/clips_src.py.", clips=out), open(f"{C}/clips.json", "w"), indent=1, ensure_ascii=False)
+json.dump(dict(_note="Точки входа роликов по показам: in — секунда исходника, speed — скорость. Окна из layout.json. Собирается tools/clips_src.py.", clips=out), open(f"{C}/clips{SUF}.json", "w"), indent=1, ensure_ascii=False)
 print(len(out), "роликов", sum(len(v["uses"]) for v in out.values()), "показов", round(sum(u["len"] for v in out.values() for u in v["uses"]), 1), "с")
