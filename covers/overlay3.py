@@ -10,6 +10,7 @@ K = W / 1280
 X0, X1 = 44 * K, 1236 * K; Y0, Y1 = -3500, 2000
 YEL = (242, 194, 48, 255); WHITE = (244, 242, 236, 255); GREY = (176, 180, 186, 255); BLACK = (17, 17, 17, 255)
 FONT = "/usr/share/fonts/opentype/inter/Inter-Medium.otf"
+RU = _os.environ.get("AIM_LANG") == "ru"          # русские подписи шкалы (только режим span)
 def X(y): return X0 + (y - Y0) / (Y1 - Y0) * (X1 - X0)
 def lab(y): return f"{-y} BC" if y < 0 else f"AD {y}"
 def overlay(span=None):
@@ -30,8 +31,9 @@ def overlay(span=None):
         d.rectangle([s(xa), s(line - 5 * K), s(xb), s(line + 5 * K)], fill=YEL)
         for x in (xa, xb): d.rectangle([s(x - 2 * K), s(line - 14 * K), s(x + 2 * K), s(line + 14 * K)], fill=YEL)
         t = f"{lab(a).replace(' BC', '') if b < 0 else lab(a)}–{b if a > 0 else lab(b)}"; tw = d.textlength(t, font=f) / SS
+        if RU: t = t.replace(" BC", " ДО Н. Э.").replace("AD ", "") ; tw = d.textlength(t, font=f) / SS
         cx = min(max((xa + xb) / 2, X0 + tw / 2), X1 - tw / 2); occ.append(text(cx, t, YEL, "m"))
-        marks = [(X0, "3500 BC", "l"), (X1, "TODAY", "r")]
+        marks = [(X0, "3500 ДО Н. Э." if RU else "3500 BC", "l"), (X1, "СЕГОДНЯ" if RU else "TODAY", "r")]
     else:
         marks = [(X0, "3500 BC", "l"), (X(-2000), "2000 BC", "m"), (X(-1000), "1000 BC", "m"), (X(0), "AD 1", "m"), (X(1000), "AD 1000", "m"), (X1, "TODAY", "r")]
     for x, t, anc in marks:
