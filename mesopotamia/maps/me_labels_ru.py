@@ -21,5 +21,5 @@ LBL = {
 'THE LOUVRE':'ЛУВР','THE MOUNTAINS OF IRAN':'ГОРЫ ИРАНА','THE NILE':'НИЛ','THE NORTH':'СЕВЕР','THE OLDEST GREAT STORY':'ДРЕВНЕЙШИЙ ВЕЛИКИЙ ЭПОС','THE OLDEST WRITING ON EARTH':'ДРЕВНЕЙШАЯ ПИСЬМЕННОСТЬ НА ЗЕМЛЕ',
 'THE RICHEST FARMLAND ON EARTH':'САМЫЕ ПЛОДОРОДНЫЕ ПОЧВЫ НА СВЕТЕ','THE TEN LOST TRIBES':'ДЕСЯТЬ ПОТЕРЯННЫХ КОЛЕН','TIGRIS':'ТИГР','TO KEEP ACCOUNTS':'ДЛЯ ОТЧЁТНОСТИ','TODAY':'СЕГОДНЯ',
 'TRIBUTE':'ДАНЬ','TURKEY':'ТУРЦИЯ','TYRE':'ТИР','UMMA':'УММА','UR':'УР','URUK':'УРУК',"URUK'S GREAT WALL":'ВЕЛИКАЯ СТЕНА УРУКА','WAR ALMOST EVERY YEAR':'ВОЙНА ПОЧТИ КАЖДЫЙ ГОД',
-'WASHUKANNI':'ВАШШУКАННИ','≈ 9 KM':'≈ 9 КМ','720s BC':'720-Е ДО Н. Э.','900s BC':'X ВЕК ДО Н. Э.','ZAGROS MOUNTAINS':'ГОРЫ ЗАГРОС',
+'WASHUKANNI':'ВАШШУКАННИ','≈ 9 KM':'≈ 9 КМ','720s BC':'720-Е ДО Н. Э.','≈ 4,000,000 PEOPLE MOVED':'≈ 4 000 000 ПЕРЕСЕЛЁННЫХ','900s BC':'X ВЕК ДО Н. Э.','ZAGROS MOUNTAINS':'ГОРЫ ЗАГРОС',
 }
