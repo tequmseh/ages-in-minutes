@@ -36,7 +36,7 @@ J = {  # ключ: (исходник, режим, opts)
 "V29": ("V29", "full", {"crop": (0.004, 0.01, 0.996, 0.99)}),
 "V30": ("V30", "cut", {"fill": True}),
 "V31": ("V31", "full", {}),
-"V32": ("V32", "key", {"warm": 9}),          # герой со львом из Хорсабада — на плашке Гильгамеша (вне раскладки, добавлен Рустамом)
+"V32": ("V32", "poly", {"poly": [(54, 234), (1022, 234), (1064, 2436), (32, 2436)], "head": (400, 85, 830, 240)}),          # плита по контуру + голова над плитой (исходник 3 дек, 1104×2576)          # герой со львом из Хорсабада — на плашке Гильгамеша (вне раскладки, добавлен Рустамом)
 }
 Image.MAX_IMAGE_PIXELS = None
 def key(im, thr=16, const=False, shadows=True, warm=0, corner="tl", sh=60):
@@ -63,6 +63,13 @@ if __name__ == "__main__":
         if o.get("crop"): c = o["crop"]; im = im.crop((int(c[0] * im.width), int(c[1] * im.height), int(c[2] * im.width), int(c[3] * im.height)))
         if max(im.size) > MAXS: im.thumbnail((MAXS, MAXS), Image.LANCZOS)
         if m == "full": im.save(f"{FULL}/{k}.jpg", quality=95); print(k, "full", im.size, flush=True); continue
+        if m == "poly":          # плита на стене: многоугольник плиты + тёмное над ней в рамке head
+            import numpy as np; from scipy import ndimage as ndi; from PIL import ImageFilter, ImageDraw
+            L = np.asarray(im.convert("L")).astype(int); h, w = L.shape; mm = Image.new("L", (w, h), 0); ImageDraw.Draw(mm).polygon(o["poly"], fill=255); M = np.asarray(mm) > 0
+            x0, y0, x1, y1 = o["head"]; hd = np.zeros_like(M); hd[y0:y1, x0:x1] = ndi.binary_opening(L[y0:y1, x0:x1] < 196, iterations=2)
+            lab, n = ndi.label(M | hd); cy, cx = ndi.center_of_mass(M); keep = ndi.binary_fill_holes(ndi.binary_closing(lab == lab[int(cy), int(cx)], iterations=4))
+            A = Image.fromarray((keep * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.5)); r = im.convert("RGBA"); r.putalpha(A)
+            r = r.crop(A.point(lambda v: 255 if v > 24 else 0).getbbox()); r.save(f"{OUT}/{k}.png"); print(k, "poly", r.size, flush=True); continue
         if m == "white":
             import numpy as np; from scipy import ndimage as ndi; from PIL import ImageFilter
             a = np.asarray(im.convert("L")); lab, n = ndi.label(a > 236); e = set(lab[0]) | set(lab[-1]) | set(lab[:, 0]) | set(lab[:, -1]); e.discard(0)
