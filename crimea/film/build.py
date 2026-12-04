@@ -96,7 +96,7 @@ def _mux(spec, gfx, D, vo, out):
         st = max(0.0, D - L); g2 = 10 ** (((m2[1] if len(m2) > 1 and m2[1] is not None else MUS) - I) / 20)
         qi = len([x for x in ins if x == "-i"]); ins += ["-i", f]
         fc.append(f"[{qi}:a]aresample=48000,atrim=0:{D - st:.3f},asetpts=PTS-STARTPTS,equalizer=f=2600:t=q:w=0.8:g=-4,volume={g2:.5f},afade=t=in:d=4.0,adelay={int((CARD + st) * 1000)}:all=1[mus2]"); aud.append("[mus2]")
-    fc.append(f"[vo]{''.join(aud)}amix=inputs={len(aud) + 1}:normalize=0:duration=longest,alimiter=limit=0.84:level=disabled,aformat=channel_layouts=stereo[a]")
+    fc.append(f"[vo]{''.join(aud)}amix=inputs={len(aud) + 1}:normalize=0:duration=longest,alimiter=limit=0.74:level=disabled,aformat=channel_layouts=stereo[a]")
     tmp = out.replace(".mp4", ".tmp.mp4")
     rr = run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", CRF, "-preset", PRESET, "-profile:v", "high", "-bf", "2", "-g", str(FPS // 2 * 2),
               "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{CARD + D:.3f}", "-movflags", "+faststart", tmp])
