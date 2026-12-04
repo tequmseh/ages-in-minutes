@@ -33,3 +33,9 @@ music_ru/
 persia/film/list_final_ru.txt
 crimea/maps/test/
 crimea/maps/out/
+crimea/clips/
+crimea/film/out*/
+crimea/film/tmp/
+crimea/film/log_*.txt
+crimea/film/list_*.txt
+crimea/inserts/src/
