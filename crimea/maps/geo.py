@@ -27,7 +27,7 @@ def _poly(cam, rs, extra_add=(), extra_sub=(), feather=None):
     for r in extra_add: d.polygon(list(map(tuple, proj(cam, engine._chaikin(np.asarray(r, float), 3)))), fill=255)
     for r in extra_sub: d.polygon(list(map(tuple, proj(cam, np.asarray(r, float)))), fill=0)
     if len(rs) > 1:      # соседние куски одной державы (Синяя и Белая Орда и т. п.) после сглаживания расходятся щелью — закрываем
-        q = 4; sm = m.resize((m.size[0] // q, m.size[1] // q), Image.BILINEAR); k = 2 * int(SS * 5 / q) + 1
+        q = 4; sm = m.resize((m.size[0] // q, m.size[1] // q), Image.BILINEAR); k = 2 * int(SS * 14 / q) + 1
         cl = sm.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.MinFilter(k)).resize(m.size, Image.BILINEAR)
         m = IC.lighter(m, cl.point(lambda v: 255 if v > 127 else 0))
     return m.filter(ImageFilter.GaussianBlur(SS * (FEATHER if feather is None else feather)))
