@@ -196,7 +196,19 @@ def spec(n):
             if a <= t < b: G[(n, a)](im, d, t)
         return im
     return dict(n=n, gfx=gfx, gfx_windows=wins, overlays=ov, stills=stills, card=card(n) if n else None, fade_out=1.2 if n == 12 else 0.5,
-                dur=(LAY["12"]["dur"] + TAIL) if n == 12 else 0, vo=f"{C}/vo_ru/co00.wav" if n == 0 else None, music=None)
+                dur=(LAY["12"]["dur"] + TAIL) if n == 12 else 0, vo=f"{C}/vo_ru/co00.wav" if n == 0 else None, music=music_piece(n))
+# музыка глав: три трека Suno (music_prompts_ru.md); кусок = карточка + глава, с указанной секунды трека; повторы кусков разнесены по фильму
+TRK = {"A": "Throne_of_the_Steppe", "B": "The_Raid", "C": "Between_Empires"}
+MUSIC = {1: ("A", 0), 2: ("A", 88), 4: ("A", 172), 7: ("A", 260), 3: ("B", 0), 5: ("B", 96), 6: ("B", 205), 9: ("B", 30),
+         8: ("C", 0), 10: ("C", 88), 11: ("C", 185), 12: ("C", 228)}
+def music_piece(n):
+    if n not in MUSIC: return None
+    k, off = MUSIC[n]; src = f"{C}/music/{TRK[k]}.wav"
+    if not os.path.exists(src): return None
+    L = fdur(f"{C}/vo_ru/vo{n:02d}.wav") + 3.5 + 0.3; out = f"{R}/tmp/mus{n:02d}.wav"
+    if not os.path.exists(out) or abs(fdur(out) - L) > 0.05:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(off), "-t", f"{L:.3f}", "-i", src, "-ar", "48000", out], check=True)
+    return (out, None, None)
 os.makedirs(f"{R}/tmp", exist_ok=True)
 class _S(dict):
     def __missing__(s, k):

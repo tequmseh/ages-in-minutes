@@ -98,3 +98,55 @@ vocals, lyrics, solo singer, duduk, armenian, clarinet, sentimental, tearjerker,
 ---
 
 Файлы назвать A.wav, B.wav, C.wav (или mp3). Длину ставить 6:00; если Suno обрывает раньше — продлить (Extend) с того же раздела, но не короче 5:30.
+
+---
+
+## 0. Холодное открытие — 1:01 (замена «Steppe of Empire», тот же стиль)
+
+Длина ровно 61 с (слайдер длины). Голос начинается на 1,0 с. Подгонка в монтаже — растяжкой до 6 %, без обрезки.
+
+| Время | Кадр | Голос | Музыка |
+|---|---|---|---|
+| 0,0–1,0 | обоз в снегу | — | вступление: низкий гул, один удар литавр |
+| 1,0–12,9 | обоз в снегу | «Почти двести лет… обоз… Соболя, серебро, сукно… поминками… данью» | тихо: гул, редкие щипки кануна |
+| 12,9–17,1 | всадники в степи | «…чтобы летом из степи не пришли всадники» | вступают давул и остинато струнных |
+| 17,1 | склейка на карту | пауза | **подъём**: первый удар |
+| 17,1–20,7 | Крым и Бельгия | «чуть меньше Бельгии» | держится |
+| 20,7–29,1 | хан на белом войлоке | «Чингисхан… белый войлок… Стамбул, Варшава, Москва» | рост: хор без слов, медь |
+| 29,1 | Орда гаснет | пауза | **подъём** |
+| 29,1–43,7 | Орда · Москва горит · пленные · фонтан · манифест | «пережило Орду / сжёг Москву / рынки / фонтан воспел Пушкин» | удары на склейках 32,3 · 34,4 · 38,0 · 40,4 |
+| 40,4–43,7 | манифест | «…не в бою, а одним манифестом» | обрыв: почти тишина, один низкий тон |
+| 43,7 | Бахчисарай | пауза | **кульминация**: весь оркестр и хор |
+| 43,7–49,2 | Бахчисарай | «342 года — дольше, чем правили Романовы» | кульминация |
+| 49,2–57,1 | ковыль, всадник на закате | вопрос «Как маленькое ханство…?» | спад: подвешенный аккорд, фраза нея |
+| 57,1 | — | «Давайте разбираться» | удар |
+| 59,0–61,0 | титул «КРЫМСКОЕ ХАНСТВО ЗА 20 МИНУТ» | «У нас двадцать минут» | финальный аккорд, затухание |
+
+Styles:
+
+```
+Instrumental monumental film title sequence in D minor, 84 BPM, exactly one minute long, starts immediately with a deep synth drone and a single timpani hit. Massive analog synthesizer brass and strings like a CS-80, huge wordless choir in chant chords, Ottoman colour from plucked kanun zither and tanbur lute in a minor makam, mehter war drums davul and kos, zil cymbals, one short ney phrase near the end. Shape: quiet tense opening with sparse kanun for the first fifteen seconds, war drums and string ostinato enter, a first lift at seventeen seconds, choir and brass grow, a second lift at twenty-nine seconds with hard single hits, a sudden drop to near silence at forty seconds, the full orchestra and choir climax at forty-four seconds, then a suspended held chord with a lonely ney phrase, one last hit and a final long chord ending at sixty seconds. Steady tempo, no key change. Spacious mix with room for a narrator. Epic historical soundtrack in the spirit of Vangelis' Alexander score. Instrumental only, no sung words, no solo singer, no duduk, no armenian woodwind, no clarinet, no belly dance, no darbuka groove, no drum kit, no electric guitar, no electronic beat, no EDM, no pop.
+```
+
+Lyrics:
+
+```
+[Instrumental]
+[Intro: deep synth drone, single timpani hit, sparse kanun]
+[Build: davul and string ostinato enter]
+[Lift: first big hit, wordless choir and synth brass grow]
+[Lift: second big hit, single hard drum hits]
+[Break: sudden near silence, one low tone]
+[Climax: full orchestra, choir and war drums]
+[Suspended: held chord, lonely ney phrase]
+[Final hit]
+[Outro: long final chord, fade]
+```
+
+Exclude Styles:
+
+```
+vocals, lyrics, solo singer, duduk, armenian, clarinet, belly dance, darbuka, oriental pop, drum kit, electric guitar, EDM, trap, lo-fi, pop, rock, new age, happy, major key
+```
+
+Файл назвать Coldopen.wav. Свод — тем же `tools/coldopen_mix.py` (музыка под голосом −16 дБ, в паузах −7 дБ).
