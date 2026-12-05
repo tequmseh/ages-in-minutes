@@ -15,7 +15,7 @@ t = m * warm * 0.42; a = a * (1 - t) + (g * 0.5 + a * 0.5 * 0.9) * t          # 
 clean = np.clip(a, 0, 255)
 yy = np.linspace(0, 1, Hh)[:, None, None]; grad = np.clip(0.50 + 0.50 * (yy / 0.46), 0.50, 1.0)          # darker sky at the top: a white title reads over pale fog and sail
 base = ImageEnhance.Contrast(Image.fromarray((clean * grad).astype(np.uint8))).enhance(1.06)
-txt = "VIKINGS"; size = 556; ov = Image.new("RGBA", (W, Hh), (0, 0, 0, 0)); do = ImageDraw.Draw(ov)
+txt = os.environ.get("TITLE", "VIKINGS"); size = 556; ov = Image.new("RGBA", (W, Hh), (0, 0, 0, 0)); do = ImageDraw.Draw(ov)
 fnt = ImageFont.truetype("/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf", size); ws = [do.textlength(c, font=fnt) for c in txt]; sp = (SPAN - sum(ws)) / (len(txt) - 1)
 x = (W - SPAN) / 2; y = 330
 for c, w in zip(txt, ws): do.text((x, y), c, font=fnt, fill=(246, 244, 238, 212), anchor="lm"); x += w + sp
@@ -25,4 +25,4 @@ pm[by, bx] = ((lum[by, bx] < 132) | ((sat[by, bx] > 38) & (lum[by, bx] < 185))).
 pmi = Image.fromarray((pm * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2))
 al = np.asarray(ov).astype(np.float32); al[..., 3] *= (1 - np.asarray(pmi).astype(np.float32) / 255); ov = Image.fromarray(al.astype(np.uint8), "RGBA")
 bb = Image.fromarray(np.asarray(ov)[..., 3]).getbbox(); print("title ink", bb[0], bb[2], "margins", bb[0], W - bb[2])
-o = base.convert("RGBA"); o.alpha_composite(ov); o.convert("RGB").save(f"{HERE}/src/vikings_picture.png")
+o = base.convert("RGBA"); o.alpha_composite(ov); o.convert("RGB").save(f"{HERE}/src/" + os.environ.get("OUT", "vikings_picture.png"))

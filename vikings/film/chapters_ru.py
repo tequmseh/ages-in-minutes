@@ -7,6 +7,7 @@ sys.path.insert(0, f"{C}/tools")
 import chapters as E
 from tmap_ru import fwd, inv
 from gfxlib import *
+cx = W // 2
 MAPS = json.load(open(f"{C}/maps_ru.json")); CL = json.load(open(f"{C}/clips_ru.json"))["clips"]
 WORDS = {n: json.load(open(f"{C}/asr_ru/vo{n:02d}.json")) for n in range(13)}
 def at(n, phrase, d=0.0):
@@ -86,7 +87,11 @@ def spec(n):
     for v, items in E.PAN.items():
         i = E.INS[v]
         if i["ch"] == n: a, b = E.WIN.get(v, (i["t0"], i["t1"])); st.append((E.panel(v, items), F(n, a), F(n, b)))
-    for k, (a, b, lines) in enumerate(CAPS.get(n, [])): st.append((E.cap(f"ru_c{n:02d}_{k}", lines, size=40 if len(lines[0]) <= 36 else 34), a, b))
+    clips = [(o[1], o[2]) for o in ov if o[3]]
+    for k, (a, b, lines) in enumerate(CAPS.get(n, [])):
+        c = max(clips, key=lambda w: min(b, w[1]) - max(a, w[0]), default=None)          # плашка живёт только на своём ролике
+        if c: a, b = max(a, c[0] + 0.05), min(b, c[1] - 0.05)
+        st.append((E.cap(f"ru_c{n:02d}_{k}", lines, size=40 if len(lines[0]) <= 36 else 34), a, b))
     g = GFX.get(n); mus = f"{C}/music_ru/{n:02d}.wav"
     return dict(n=n, gfx=g[0] if g else None, gfx_windows=g[1] if g else [], overlays=ov, stills=st, card=card(n), fade_out=1.2 if n == 12 else 0.5,
                 music=(mus, None, None) if os.path.exists(mus) else None)
