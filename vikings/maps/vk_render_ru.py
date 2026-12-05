@@ -8,7 +8,8 @@ sys.path.insert(0, f"{V}/tools"); sys.argv_saved = sys.argv; sys.argv = ["x", "n
 import engine, vk_base, vk_scenes as M
 sys.argv = sys.argv_saved
 from tmap_ru import fwd, inv
-from vk_labels_ru import LBL, WORDS_RU
+from vk_labels_ru import LBL, WORDS_RU, OVR, SPK
+CUR = [None]          # имя сцены, которая сейчас рисуется (для OVR)
 MISS = set()
 def tr(s):
     if s in LBL: return LBL[s]
@@ -16,7 +17,11 @@ def tr(s):
     return s
 for mod in (engine, vk_base, M):
     if hasattr(mod, "text_spaced"):
-        f0 = mod.text_spaced; setattr(mod, "text_spaced", (lambda f0: lambda d, xy, txt, *a, **k: f0(d, xy, tr(txt), *a, **k))(f0))
+        f0 = mod.text_spaced
+        def _ts(d, xy, txt, f, fill, sp=0.0, anchor="l", f0=f0):
+            o = OVR.get((CUR[0], txt), {}); kk = o.get("k", SPK.get(txt, 1.0)); S = engine.SS
+            return f0(d, (xy[0] + o.get("dx", 0) * S, xy[1] + o.get("dy", 0) * S), tr(txt), f, fill, sp * kk, anchor)
+        mod.text_spaced = _ts
     if hasattr(mod, "text_w"):
         g0 = mod.text_w; setattr(mod, "text_w", (lambda g0: lambda txt, *a, **k: g0(tr(txt), *a, **k))(g0))
 ADJ = json.load(open(f"{V}/clips_ru.json"))["scene_adjust_ru"]
@@ -53,7 +58,7 @@ def ru_win(n, sc):
 def local(sc, tau): return min(max(inv(sc.ch, tau) - sc.t0, 0.0), sc.dur)
 def clear(s_): s_.masks = {}; s_._cam = None; s_.base = None; s_.rmask = None; s_.rm = None; s_.lm = None; s_.desert = None; s_._sc = None
 def render(n, outdir):
-    sc = M.SC[n]; t0r, t1r = ru_win(n, sc); N = int(round((t1r - t0r) * engine.FPS))
+    sc = M.SC[n]; CUR[0] = n; t0r, t1r = ru_win(n, sc); N = int(round((t1r - t0r) * engine.FPS))
     final = os.path.join(outdir, n + ".mp4"); tmp = final[:-4] + ".tmp.mp4"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{engine.W}x{engine.H}", "-r", str(engine.FPS), "-i", "-",
                           "-c:v", "libx264", "-crf", "17", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-an", tmp], stdin=subprocess.PIPE)
@@ -74,7 +79,7 @@ if __name__ == "__main__":
         pref = sys.argv[3:]; ims = []
         for n, sc in M.SC.items():
             if pref and not any(n.startswith(q) for q in pref): continue
-            a, b = ru_win(n, sc); sc.frame(0.0)
+            a, b = ru_win(n, sc); CUR[0] = n; sc.frame(0.0)
             for f in (0.35, 0.97):
                 tau = a + (b - a) * f; im = sc.frame(local(sc, tau)).resize((960, 540), Image.LANCZOS); d = ImageDraw.Draw(im)
                 d.rectangle([0, 0, 330, 22], fill=(17, 17, 17)); d.text((6, 5), f"{n} ch{sc.ch} RU {tau:5.1f}", fill=(255, 255, 255)); ims.append(im)

@@ -29,7 +29,7 @@ def ov(a, b):
 pref = ARGS
 for n, sc in R.M.SC.items():
     if pref and not any(n.startswith(q) for q in pref): continue
-    a, b = R.ru_win(n, sc); issues = {}
+    a, b = R.ru_win(n, sc); R.CUR[0] = n; issues = {}
     sc.frame(0.0); t = 0.0
     while t <= sc.dur + 0.01:
         LOG.clear(); sc.frame(min(t, sc.dur))

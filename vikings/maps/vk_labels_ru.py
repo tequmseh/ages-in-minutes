@@ -25,7 +25,7 @@ LBL = {
 'NORTHERN ENGLAND': 'СЕВЕРНАЯ АНГЛИЯ', 'HEATHEN MEN': 'ЯЗЫЧНИКИ', 'RAIDERS HAD LANDED BEFORE': 'НАЛЁТЧИКИ ВЫСАЖИВАЛИСЬ И РАНЬШЕ', 'THE SHOCK IS THE TARGET': 'ПОТРЯСАЕТ ВЫБОР ЦЕЛИ',
 'ONE OF THE HOLIEST PLACES IN BRITAIN': 'ОДНО ИЗ САМЫХ СВЯТЫХ МЕСТ БРИТАНИИ', 'ALCUIN': 'АЛКУИН', '“NO ONE HAD THOUGHT': '«НИКТО И НЕ ДУМАЛ,',
 'SUCH A VOYAGE POSSIBLE”': 'ЧТО ТАКОЕ ПЛАВАНИЕ ВОЗМОЖНО»', 'A PERFECT TARGET': 'ИДЕАЛЬНАЯ ЦЕЛЬ', 'BY THE SEA': 'У МОРЯ', 'SILVER, GOLD AND BOOKS': 'СЕРЕБРО, ЗОЛОТО И КНИГИ',
-'NO WALLS, NO SOLDIERS': 'НИ СТЕН, НИ СОЛДАТ', 'PEOPLE: RANSOMED, OR SOLD': 'ЛЮДИ: ЗА ВЫКУП ИЛИ НА ПРОДАЖУ',
+'NO WALLS, NO SOLDIERS': 'НИ СТЕН, НИ СОЛДАТ', 'PEOPLE: RANSOMED, OR SOLD': 'ЛЮДИ: ВЫКУП ИЛИ ПРОДАЖА',
 'WITHIN A FEW YEARS': 'ЗА НЕСКОЛЬКО ЛЕТ', 'SCOTLAND': 'ШОТЛАНДИЯ', 'FRANKISH KINGDOM': 'ФРАНКСКОЕ КОРОЛЕВСТВО', 'A FEW SHIPS BECOME FLEETS': 'НЕСКОЛЬКО КОРАБЛЕЙ — УЖЕ ФЛОТЫ',
 'WHY NOW?': 'ПОЧЕМУ ИМЕННО ТОГДА?', 'RICHES SIT ON THE COASTS': 'БОГАТСТВА ЛЕЖАТ НА ПОБЕРЕЖЬЯХ', 'THE SHIPS ARE READY': 'КОРАБЛИ ГОТОВЫ', 'YOUNG MEN NEED SILVER': 'МОЛОДЫМ НУЖНО СЕРЕБРО',
 'FOLLOWERS, LAND AND A GOOD MARRIAGE': 'ДРУЖИНА, ЗЕМЛЯ И ВЫГОДНЫЙ БРАК', 'TWO AND A HALF CENTURIES': 'ДВА С ПОЛОВИНОЙ ВЕКА',
@@ -89,7 +89,7 @@ LBL = {
 'NOW GO WEST': 'ТЕПЕРЬ НА ЗАПАД', 'ORKNEY': 'ОРКНЕЙ', 'ORKNEYS': 'ОРКНЕЙСКИЕ ОСТРОВА', 'SHETLAND': 'ШЕТЛАНД', 'SHETLANDS': 'ШЕТЛАНДСКИЕ ОСТРОВА', 'FAROE': 'ФАРЕРЫ',
 'FAROES': 'ФАРЕРСКИЕ ОСТРОВА', 'A LARGE EMPTY ISLAND': 'БОЛЬШОЙ ПУСТОЙ ОСТРОВ', 'IRISH MONKS HAD LIVED THERE': 'РАНЬШЕ ТАМ ЖИЛИ ИРЛАНДСКИЕ МОНАХИ', 'THE TRADITIONAL DATE': 'ТРАДИЦИОННАЯ ДАТА',
 'INGOLF ARNARSON': 'ИНГОЛЬФ АРНАРСОН', 'A BAY FULL OF STEAM FROM HOT SPRINGS': 'БУХТА В ПАРУ ГОРЯЧИХ ИСТОЧНИКОВ', 'REYKJAVIK': 'РЕЙКЬЯВИК', 'SMOKE BAY': 'ДЫМНАЯ БУХТА',
-'THE OLDEST HOUSES': 'САМЫЕ СТАРЫЕ ДОМА', 'FROM THE 870s': '870-Е ГОДЫ', 'VOLCANIC ASH': 'ВУЛКАНИЧЕСКИЙ ПЕПЕЛ', 'THE STORY AND THE SCIENCE AGREE': 'ПРЕДАНИЕ И НАУКА СХОДЯТСЯ',
+'THE OLDEST HOUSES': 'САМЫЕ СТАРЫЕ ДОМА', 'FROM THE 870s': '870-Е ГОДЫ', 'VOLCANIC ASH': 'СЛОЙ ПЕПЛА', 'THE STORY AND THE SCIENCE AGREE': 'ПРЕДАНИЕ И НАУКА СХОДЯТСЯ',
 'WITHIN SIXTY YEARS': 'ЗА ШЕСТЬДЕСЯТ ЛЕТ', 'FULLY SETTLED': 'ОСТРОВ ЗАСЕЛЁН ПОЛНОСТЬЮ', 'NO KING': 'КОРОЛЯ НЕТ', '930: THE ALTHING': '930: АЛЬТИНГ', 'THINGVELLIR': 'ТИНГВЕЛЛИР',
 'THE PLAIN OF THE ASSEMBLY': '«ПОЛЯ ТИНГА»', 'THE LAWSPEAKER RECITES': 'ЗАКОНОГОВОРИТЕЛЬ ПРОИЗНОСИТ', 'A THIRD OF THE LAW EACH YEAR': 'ТРЕТЬ ЗАКОНОВ КАЖДЫЙ ГОД',
 'THE WHOLE CODE EVERY THREE YEARS': 'ЗА ТРИ ГОДА — ВЕСЬ СВОД', "STILL ICELAND'S PARLIAMENT": 'И СЕГОДНЯ — ПАРЛАМЕНТ ИСЛАНДИИ', 'ONE OF THE OLDEST IN THE WORLD': 'ОДИН ИЗ СТАРЕЙШИХ В МИРЕ',
@@ -134,3 +134,6 @@ LBL = {
 }
 # переводы под английскими словами в кадре 05k
 WORDS_RU = {'SKY': 'НЕБО', 'EGG': 'ЯЙЦО', 'KNIFE': 'НОЖ', 'LEG': 'НОГА', 'SKIN': 'КОЖА', 'TAKE': 'БРАТЬ', 'THEY': 'ОНИ'}
+# правки вёрстки там, где русская подпись длиннее английской: (сцена, англ. строка) → сдвиг в px кадра 1920 и множитель разрядки
+OVR = {('01a_scandinavia', 'NORTH SEA'): dict(dx=-70, k=0.5), ('07b_rus', 'SWEDEN'): dict(dy=95)}
+SPK = {'NORWAY': 0.45, 'SWEDEN': 0.45}          # разрядка названий стран везде меньше: НОРВЕГИЯ и ШВЕЦИЯ иначе сходятся

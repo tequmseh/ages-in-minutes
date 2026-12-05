@@ -25,6 +25,11 @@ CH=[("CHAPTER 1","THE EDGE OF THE MAP",None,793,"AROUND 800"),
     ("CHAPTER 10","GREENLAND AND VINLAND",982,None,"982 → 1408"),
     ("CHAPTER 11","KINGS AND THE CROSS",965,1035,"965–1035"),
     ("CHAPTER 12","WHAT REMAINS",1066,None,"1066 → TODAY")]
+RU=os.environ.get("AIM_LANG")=="ru"          # AIM_LANG=ru: русские карточки для «Пантеона» (out/vikings_ru_chapter_*)
+if RU:
+    _T=["КРАЙ КАРТЫ","КОРАБЛЬ","НАБЕГ","ПАРИЖ ПЛАТИТ","ВЕЛИКАЯ АРМИЯ","ДОМ","РУСЬ","ВЕЛИКИЙ ГОРОД","ИСЛАНДИЯ","ГРЕНЛАНДИЯ И ВИНЛАНД","КОРОЛИ И КРЕСТ","ЧТО ОСТАЛОСЬ"]
+    _R={"AROUND 800":"ОКОЛО 800","FROM THE 700s":"С VIII ВЕКА","1066 → TODAY":"1066 → СЕГОДНЯ"}
+    CH=[(f"ГЛАВА {i+1}",_T[i],a_,b_,_R.get(r_,r_)) for i,(l_,t_,a_,b_,r_) in enumerate(CH)]
 TICKS=sorted({y for _,_,a_,b_,_ in CH for y in (a_,b_) if y}|{Y0,YE})
 SLUG=["the_edge_of_the_map","the_ship","the_raid","paris_pays","the_great_army","home","the_rus","the_great_city","iceland","greenland_and_vinland","kings_and_the_cross","what_remains"]
 def fit(d,text,maxw=1600,size=150):
@@ -87,7 +92,7 @@ if __name__=="__main__":
             frame(i,t,i==0).resize((960,540)).save(f"test_{i:02d}.png")
     else:
         i=int(mode); dur=3.5; n=int(dur*FPS)
-        name=f"out/vikings_chapter_{i+1:02d}_{SLUG[i]}"; tmp=name+".tmp.mp4"
+        name=f"out/vikings{'_ru' if RU else ''}_chapter_{i+1:02d}_{SLUG[i]}"; tmp=name+".tmp.mp4"
         p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-crf","18","-preset","veryfast","-pix_fmt","yuv420p",tmp],stdin=subprocess.PIPE)
         for k in range(n): p.stdin.write(frame(i,k/FPS,i==0).tobytes())
         p.stdin.close()
