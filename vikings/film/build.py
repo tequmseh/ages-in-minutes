@@ -1,6 +1,6 @@
 """Assemble one chapter: card + (graphics base, maps and reconstruction clips on their windows) + voiceover + quiet clip sound."""
 import subprocess, json, sys, os, re, importlib
-FPS = 60; CARD = 3.5; BED = 0.07          # clip sound ceiling: 7 % of the levelled clip
+FPS = 60; CARD = 3.5; BED = 0.07; MUS = float(os.environ.get("MUS", "-34")); MUS_CARD = -21.0          # music bed: integrated loudness target, LUFS (voice is at -14)          # clip sound ceiling: 7 % of the levelled clip
 # Master quality (standard since episode 2): everything is composed at 1920x1080, then the finished chapter is scaled to 2560x1440 and
 # encoded near-transparently. YouTube gives uploads above 1080p a better codec and several times the bitrate, so 1080p playback is cleaner too.
 # 60 fps: maps and graphics are rendered at a true 60; 24 fps reconstruction clips are brought up by frame repetition (2-3 cadence), never by interpolation.
@@ -69,6 +69,22 @@ def _mux(spec, gfx, D, vo, out):
     fo = spec.get("fade_out", 0.5)
     fc.append(f"{last}fade=t=out:st={D - fo:.3f}:d={fo},format=yuv420p[body]")
     fc.append(f"[0:v]fps={FPS},scale=1920:1080,setsar=1,format=yuv420p[card]"); fc.append(f"[card][body]concat=n=2:v=1:a=0,scale={OUT_W}:{OUT_H}:flags=lanczos,setsar=1,format=yuv420p[v]")
+    mu = spec.get("music")          # (file, sting, level): a track long enough starts on the card itself and drops under the voice; a shorter one starts with the body, the sting covers the card
+    if mu and mu[0] and os.path.exists(mu[0]):
+        f = mu[0]; I = float(loud(f)["input_i"]); L = dur(f); tp = 1.0; bed = (mu[2] if len(mu) > 2 and mu[2] is not None else MUS)
+        on_card = bool(CARD) and L >= D + CARD - 0.1; need = D + (CARD if on_card else 0.0)
+        if L < need + 0.2: tp = max(0.94, L / (need + 0.2))          # stretch up to 6 %, never cut mid-phrase
+        gb = 10 ** ((bed - I) / 20); gc = 10 ** ((MUS_CARD - I) / 20); mi = len([x for x in ins if x == "-i"]); ins += ["-i", f]
+        eq = "equalizer=f=2600:t=q:w=0.8:g=-4,"          # leave room for the voice
+        if on_card:
+            fc.append(f"[{mi}:a]aresample=48000,atempo={tp:.4f},atrim=0:{need:.3f},asetpts=PTS-STARTPTS,{eq}volume='if(lt(t,{CARD - 0.3}),{gc:.5f},if(lt(t,{CARD + 0.9}),{gc:.5f}+({gb:.5f}-{gc:.5f})*(t-{CARD - 0.3})/1.2,{gb:.5f}))':eval=frame,afade=t=in:d=0.05,afade=t=out:st={need - 2.5:.3f}:d=2.5[mus]")
+        else:
+            cut = mu[3] if len(mu) > 3 and mu[3] else D; fo = 4.0 if cut < D else 2.5          # mu[3]: stop this track early (another one takes over)
+            fc.append(f"[{mi}:a]aresample=48000,atempo={tp:.4f},atrim=0:{cut:.3f},asetpts=PTS-STARTPTS,{eq}volume={gb:.5f},afade=t=in:d=0.8,afade=t=out:st={cut - fo:.3f}:d={fo},adelay={int(CARD * 1000)}:all=1[mus]")
+        aud.append("[mus]")
+        if CARD and not on_card and len(mu) > 1 and mu[1] and os.path.exists(mu[1]):
+            si = len([x for x in ins if x == "-i"]); ins += ["-i", mu[1]]; I = float(loud(mu[1])["input_i"])
+            fc.append(f"[{si}:a]aresample=48000,atrim=0:{CARD + 0.6},volume={MUS_CARD - I:.2f}dB,afade=t=in:d=0.05,afade=t=out:st={CARD - 0.5}:d=1.1[sting]"); aud.append("[sting]")
     g = voice_gain(vo); m = {"input_i": f"gain {g:.2f} dB"}; vi = len([x for x in ins if x == "-i"]); ins += ["-i", vo]
     fc.append(f"[{vi}:a]{VOICE.format(g=g)},adelay={int(CARD * 1000)}:all=1[vo]")
     fc.append(f"[vo]{''.join(aud)}amix=inputs={len(aud) + 1}:normalize=0:duration=longest,alimiter=limit=0.84:level=disabled,aformat=channel_layouts=stereo[a]")
