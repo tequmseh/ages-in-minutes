@@ -40,7 +40,7 @@ def frame(f):
     # kingdoms (labels only while the kingdom stands)
     E.label(d, P(-1.9, 54.75), "НОРТУМБРИЯ", 26, R(t, 0.8) * O(t, T0[866] + 4.4)); E.label(d, P(-2.0, 52.55), "МЕРСИЯ", 28, R(t, 1.4) * O(t, T0[886] - 1.2))
     a = R(t, 2.0) * O(t, T0[870] - 0.9); E.label(d, P(1.0, 52.62), "ВОСТОЧНАЯ", 20, a); E.label(d, P(1.0, 52.36), "АНГЛИЯ", 20, a)
-    E.label(d, P(-1.0, 51.22), "УЭССЕКС", 30, R(t, 2.6), color=(240, 222, 196))
+    E.label(d, P(-0.45, 51.13), "УЭССЕКС", 30, R(t, 2.6), color=(240, 222, 196))
     a = R(t, T0[870] + 0.3) * O(t, T0[886] - 0.9)
     if a > 0: d.text(P(0.85, 52.5), "ВИКИНГИ", font=E.F("Bold", 24), fill=INK + (int(255 * a),), anchor="mm")
     a = R(t, T0[886] + 0.4)

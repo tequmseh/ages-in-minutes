@@ -2,7 +2,7 @@
 Keyframes (one per year) are drawn with geopandas/matplotlib 10 % oversize; camera, crossfades, hand-drawn routes, labels and plaques are composited per frame in PIL.
 Data paths: AIM_GEO (default /home/claude/data). Borders come from the dataset; routes and markers are drawn by hand from the script's sources."""
 import warnings; warnings.filterwarnings("ignore")
-import os, subprocess, numpy as np, geopandas as gpd
+import os, subprocess, numpy as np, geopandas as gpd, shapely
 from shapely.geometry import box
 from pyproj import Transformer
 import matplotlib; matplotlib.use("Agg")
@@ -29,10 +29,29 @@ def polities():
         _G = gpd.read_file(p)
     return _G
 
+def _chaikin(c, it=3):
+    c = np.asarray(c, float)[:-1]
+    for _ in range(it):
+        n = np.roll(c, -1, axis=0); q = 0.75 * c + 0.25 * n; r = 0.25 * c + 0.75 * n; c = np.empty((2 * len(q), 2)); c[0::2] = q; c[1::2] = r
+    return np.vstack([c, c[:1]])
+def _round(g):
+    if g.is_empty: return g
+    if g.geom_type == "Polygon":
+        if len(g.exterior.coords) < 5: return g
+        return shapely.Polygon(_chaikin(g.exterior.coords), [_chaikin(i.coords) for i in g.interiors if len(i.coords) >= 5])
+    if hasattr(g, "geoms"): return shapely.unary_union([_round(p) for p in g.geoms if p.geom_type in ("Polygon", "MultiPolygon")])
+    return g
+def smooth(geoms, tol):
+    """Cliopatria polygons are traced from raster maps and their borders run in 6-9 km stair steps. Simplify all polities of one year together
+    (shared borders stay shared), then round the corners. Positions move by less than the tolerance."""
+    try: gs = list(shapely.coverage_simplify(np.array(geoms, dtype=object), tol))
+    except Exception: gs = [g.simplify(tol, preserve_topology=True) for g in geoms]
+    return [_round(g).buffer(0) for g in gs]
+
 class Map:
-    def __init__(s, name, crs, center, width_km, gold, tone, dim="#45403a"):
+    def __init__(s, name, crs, center, width_km, gold, tone, dim="#45403a", tol_km=14):
         """center = (lon, lat) of the key frame, width_km = its width; gold = names drawn as the main object; tone = {name: colour} for neighbours"""
-        s.name, s.crs, s.gold, s.tone, s.dim = name, crs, set(gold), tone, dim
+        s.name, s.crs, s.gold, s.tone, s.dim, s.tol = name, crs, set(gold), tone, dim, tol_km * 1e3
         s.tr = Transformer.from_crs(4326, crs, always_xy=True); cx, cy = s.tr.transform(*center)
         s.VW = width_km * 1e3; s.VH = s.VW * KH / KW; s.x0, s.x1, s.y0, s.y1 = cx - s.VW / 2, cx + s.VW / 2, cy - s.VH / 2, cy + s.VH / 2
         m = 6; lo0, la0, lo1, la1 = Transformer.from_crs(crs, 4326, always_xy=True).transform_bounds(s.x0, s.y0, s.x1, s.y1); bb = box(lo0 - m, la0 - m, lo1 + m, la1 + m)
@@ -40,7 +59,7 @@ class Map:
         def ne(f):
             d = gpd.read_file(f"{GEO}/{f}.geojson"); d["geometry"] = d.geometry.intersection(bb); return d[~d.is_empty].to_crs(crs)
         s.land, s.lakes = ne("ne_50m_land"), ne("ne_50m_lakes")
-        lu = s.land.union_all(); s.g["geometry"] = s.g.geometry.buffer(0).intersection(lu); s.g = s.g[~s.g.is_empty]          # dataset coastlines are coarse: cut polities by the Natural Earth coast
+        s.lu = s.land.union_all(); s.g["geometry"] = s.g.geometry.buffer(0)          # dataset coastlines are coarse: cut polities by the Natural Earth coast
         s.dir = f"{HERE}/key_{name}"; os.makedirs(s.dir, exist_ok=True); s._k = {}
     def px(s, lon, lat):
         x, y = s.tr.transform(lon, lat); return ((x - s.x0) / s.VW * KW, (s.y1 - y) / s.VH * KH)
@@ -50,7 +69,8 @@ class Map:
         p = f"{s.dir}/{y}.png"
         if not os.path.exists(p):
             fig = plt.figure(figsize=(KW / 100, KH / 100), dpi=100); ax = fig.add_axes([0, 0, 1, 1]); ax.set_axis_off(); fig.patch.set_facecolor(SEA)
-            s.land.plot(ax=ax, color=LAND, linewidth=0); cur = s.at(y)
+            s.land.plot(ax=ax, color=LAND, linewidth=0); cur = s.at(y).copy()
+            cur["geometry"] = smooth(list(cur.geometry), s.tol); cur["geometry"] = cur.geometry.buffer(0).intersection(s.lu); cur = cur[~cur.is_empty]          # smooth, then cut by the Natural Earth coast
             for r in cur.itertuples():
                 if r.Name not in s.gold: gpd.GeoSeries([r.geometry]).plot(ax=ax, color=s.tone.get(r.Name, s.dim), edgecolor=EDGE, linewidth=1.1)
             gg = cur[cur.Name.isin(s.gold)]
